@@ -1800,6 +1800,42 @@ body {
   transform: scale(1.1);
 }
 
+/* Botó narrador universal per a cada apartat amb molta lletra */
+.voice-card-narrator-btn {
+  background: linear-gradient(135deg, #72efdd, #48cae4);
+  color: #0b111e;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 24px;
+  font-family: 'Fredoka', cursive;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 16px;
+  box-shadow: 0 4px 14px rgba(72, 202, 228, 0.35);
+  transition: all 0.25s ease;
+}
+
+.voice-card-narrator-btn:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 18px rgba(72, 202, 228, 0.5);
+}
+
+.voice-card-narrator-btn.speaking {
+  background: linear-gradient(135deg, #ff5964, #fec84d);
+  color: #0b111e;
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 18px rgba(255, 89, 100, 0.6);
+  animation: pulseBeacon 1.4s infinite ease-in-out;
+}
+
+.voice-card-narrator-btn .narrator-icon {
+  font-size: 1.1rem;
+}
+
 .emotion-detail-header {
   display: flex;
   align-items: center;

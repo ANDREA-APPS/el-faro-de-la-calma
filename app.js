@@ -34,6 +34,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Mur de Superpoders
   initSuperpowersModule();
 
+  // 7.1 Botons narradors per a infants que estan aprenent a llegir
+  initCardNarrators();
+
   // 8. Modal SOS Mare
   initMamaSosModal();
 });
@@ -41,25 +44,97 @@ document.addEventListener('DOMContentLoaded', () => {
 /* ============================================================
    UTILITAT DE VEU PER A INFANTS QUE ESTAN APRENENT A LLEGIR
    ============================================================ */
-function getBestVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices();
-  const caVoice = voices.find(v => v.lang.startsWith('ca') || v.lang.includes('ca-ES'));
-  if (caVoice) return caVoice;
-  const esVoice = voices.find(v => v.lang.startsWith('es') || v.lang.includes('es-ES'));
-  return esVoice || voices[0] || null;
+let cachedVoices = [];
+let activeSpeakingBtn = null;
+
+function refreshVoices() {
+  if ('speechSynthesis' in window) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
 }
 
-function speakTextCalmly(text, onEnd) {
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+  refreshVoices();
+}
+
+function getBestVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  if (!cachedVoices.length) refreshVoices();
+  const voices = cachedVoices;
+  if (!voices || !voices.length) return null;
+
+  // 1. Cercar primer veus catalanes nactives de qualitat (Android: "Catalan", "ca-es"; iOS: "Montserrat", "Jordi")
+  const caVoice = voices.find(v => 
+    v.lang.toLowerCase().startsWith('ca') || 
+    /catal|montserrat|jordi/i.test(v.name)
+  );
+  if (caVoice) return caVoice;
+
+  // 2. Si el dispositiu no té català instal·lat, fer servir veu en castellà suau
+  const esVoice = voices.find(v => v.lang === 'es-ES' || v.lang === 'es_ES');
+  return esVoice || voices.find(v => v.lang.startsWith('es')) || voices[0] || null;
+}
+
+function cleanTextForSpeech(text) {
+  return text
+    .replace(/([\u2700-\u27BF]|[\uE000-\uF8FF]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|[\u2011-\u26FF]|\uD83E[\uDD10-\uDDFF])/g, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function stopAllSpeech() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  if (activeSpeakingBtn) {
+    const orig = activeSpeakingBtn.getAttribute('data-original-html');
+    if (orig) activeSpeakingBtn.innerHTML = orig;
+    activeSpeakingBtn.classList.remove('speaking');
+    activeSpeakingBtn = null;
+  }
+}
+
+function speakTextCalmly(rawText, onEnd, btnElement) {
   if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+
+  // Si premem el mateix botó que està parlant: ATURAR LA VEU (Funció apagar/toggle)
+  if (activeSpeakingBtn && activeSpeakingBtn === btnElement && window.speechSynthesis.speaking) {
+    stopAllSpeech();
+    return;
+  }
+
+  // Aturar qualsevol altra veu activa prèvia
+  stopAllSpeech();
+
+  const text = cleanTextForSpeech(rawText);
   const utterance = new SpeechSynthesisUtterance(text);
   const voice = getBestVoice();
   if (voice) utterance.voice = voice;
   utterance.lang = voice ? voice.lang : 'ca-ES';
-  utterance.rate = 0.80; // Ritme lent, tranquil i clar
-  utterance.pitch = 0.98;
-  if (onEnd) utterance.onend = onEnd;
+  utterance.rate = 0.79; // Ritme relaxat i clar per a un infant
+  utterance.pitch = 0.96; // To càlid i suau
+  utterance.volume = 0.70; // Volum calmat, mai estrepitosament alt
+
+  if (btnElement) {
+    activeSpeakingBtn = btnElement;
+    if (!btnElement.getAttribute('data-original-html')) {
+      btnElement.setAttribute('data-original-html', btnElement.innerHTML);
+    }
+    btnElement.classList.add('speaking');
+    btnElement.innerHTML = '<span class="narrator-icon">⏹️</span> <span class="narrator-label">Aturar veu</span>';
+  }
+
+  utterance.onend = () => {
+    stopAllSpeech();
+    if (onEnd) onEnd();
+  };
+
+  utterance.onerror = () => {
+    stopAllSpeech();
+  };
+
   window.speechSynthesis.speak(utterance);
 }
 
@@ -335,17 +410,18 @@ function initNightJourney() {
     }
 
     const text = meditationScript[currentUtteranceIndex];
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(text));
     const selectedVoice = getBestVoice();
     if (selectedVoice) utterance.voice = selectedVoice;
     utterance.lang = selectedVoice ? selectedVoice.lang : 'ca-ES';
-    utterance.rate = 0.78; // Ritme lent i relaxant
+    utterance.rate = 0.77; // Ritme lent i relaxant
     utterance.pitch = 0.95; // To càlid i acollidor
+    utterance.volume = 0.65; // Volum suau i calmat per no tapar la música
 
     utterance.onend = () => {
       currentUtteranceIndex++;
       if (voiceRunning) {
-        setTimeout(speakNextPhrase, 1300); // Pausa serena entre frases
+        setTimeout(speakNextPhrase, 1400); // Pausa serena entre frases
       }
     };
 
@@ -362,17 +438,17 @@ function initNightJourney() {
       alert('El teu navegador no té síntesi de veu disponible, però pots seguir el text amb la mare!');
       return;
     }
-    window.speechSynthesis.cancel();
+    stopAllSpeech();
     voiceRunning = true;
     currentUtteranceIndex = 0;
     playVoiceBtn.classList.add('hidden');
     voiceIndicator.classList.remove('hidden');
 
-    // Assegurar que la música de fons estigui sonant a volum suau
+    // Mantenir la música a un volum dolç i perfectament audible
     if (!window.calmingAudio.isPlaying) {
       window.calmingAudio.togglePlay();
     }
-    window.calmingAudio.setVolume(0.35);
+    window.calmingAudio.setVolume(0.48);
 
     speakNextPhrase();
   }
@@ -831,12 +907,13 @@ function initEmotionsModule() {
     const listenVoiceBtn = detailBox.querySelector('#listenEmotionVoiceBtn');
     if (listenVoiceBtn) {
       listenVoiceBtn.addEventListener('click', () => {
-        const label = document.getElementById('listenEmotionBtnLabel');
-        if (label) label.textContent = 'La veu t\'ho està explicant... 🎧';
+        // Toggle: si ja està parlant, aturar la veu immediatament
+        if (activeSpeakingBtn === listenVoiceBtn && window.speechSynthesis.speaking) {
+          stopAllSpeech();
+          return;
+        }
         const speechText = `${data.name}. On se sent al cos? ${data.sensation}. Què et diu? ${data.message}. Quin és el teu superpoder per gestionar-la? ${data.superpower}. I recorda: ${data.secret}`;
-        speakTextCalmly(speechText, () => {
-          if (label) label.textContent = 'Torna a escoltar aquesta emoció 🔊';
-        });
+        speakTextCalmly(speechText, null, listenVoiceBtn);
       });
     }
 
@@ -1099,4 +1176,41 @@ function initMamaSosModal() {
       }
     });
   }
+}
+
+/* ============================================================
+   12. NARRADORS DE VEU PER A TOTES LES SECCIONS DE L'APP
+   ============================================================ */
+function initCardNarrators() {
+  const narrations = {
+    'autoestima': "La llum del teu far interior. Imagina que a dins del teu pit tens un far màgic. Aquest far té una llum brillant que es diu autoestima. Vol dir saber que ets una persona única, meravellosa i molt valuosa a tot el món. La teva llum no s'apaga mai quan una cosa no et surt bé, ni quan t'enfades o plores. La teva llum brilla sempre perquè ets tu, i la mare t'estima incondicionalment.",
+    
+    'creixement': "El secret del teu cervell elàstic. Saps que el teu cervell no és una pedra quieta? És com un supermúscul de plastilina màgica! Quan una cosa és difícil o t'equivoques, el teu cervell està fent flexions i creant camins de llum nous. Mai diguis 'no ho sé', digues: 'no ho sé... encara!'. Mai diguis 'no puc', digues: 'no puc... encara!'. Estàs aprenent, i cada dia ets més fort.",
+    
+    'capita': "El secret del gran capità. Tens una força de líder increïble. Però saps què fa els millors capitans del món? Un capità de veritat no mana a crits ni trepitja els altres per guanyar. Cuida la seva tripulació, escolta, ajuda els amics i sap que junts som invencibles. Saber perdre amb un somriure demostra que ets un heroi de debò.",
+    
+    'pacte': "El nostre jurament d'honor. La mare i tu sou el millor equip del món. Al nostre vaixell ens parlem amb respecte i afecte, sense faltes de respecte. Ens ajudem a casa, sabem guanyar i perdre, i recordem que la mare et cuida i t'estima sempre.",
+    
+    'emocions-intro': "El mapa de les teves emocions. Les emocions són visites màgiques que arriben al teu cos. Cap emoció és dolenta. Cadascuna et porta una carta important. I recorda el gran secret: moltes vegades la ràbia és només una disfressa per tapar la por, la tristesa o el cansament. Quan li dius a la mare la veritat, la ràbia s'apaga sola com per art de màgia.",
+    
+    'volca': "El volcà i el domador de dracs. A vegades a dins del cos sentim un foc gegant que vol explotar. Això és la ràbia. La ràbia no és dolenta, ens avisa que una cosa ens ha fet mal o ens ha espantat. Però tu ets el capità del teu cos i pots aprendre a refredar el volcà sense cremar ningú.",
+    
+    'llimona': "El joc de la llimona màgica. Quan la ràbia puja als braços i a la mandíbula, tanca fort els punys com si espremessis dues llimones gegants amb totes les teves forces durant cinc segons: cinc, quatre, tres, dos, un... I després deixa anar de cop! Sacseja els dits i sent com la ràbia se'n va pel terra.",
+    
+    'drac': "La respiració del drac a la brisa. Primer traiem l'aire calent com un drac per buidar el foc, i després bufem molt suaument com si féssim bombolles de sabó que no volem que explotin.",
+    
+    'superpoders': "El mur dels superpoders. A vegades se'ns oblida com som d'increïbles. Recorda que portes a dins la valentia, un gran cor, la creativitat, el poder de reparar errors i demanar perdó, la força noble i la calma. Tria els superpoders que has fet servir avui."
+  };
+
+  const narratorBtns = document.querySelectorAll('.voice-card-narrator-btn');
+  narratorBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const narrateId = btn.getAttribute('data-narrate-id');
+      const textToSpeak = narrations[narrateId];
+      if (textToSpeak) {
+        speakTextCalmly(textToSpeak, null, btn);
+      }
+    });
+  });
 }
