@@ -19,6 +19,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // 5. Módulo de Autoestima (El Faro Interior & El Espejo Amigo)
   initSelfEsteemModule();
 
+  // 5.1 Módulo del Poder del Todavía (Mentalidad de Crecimiento)
+  initGrowthMindsetModule();
+
+  // 5.2 Módulo del Capitán Sabio (Equipo y Respeto)
+  initTeamModule();
+
+  // 5.3 Módulo de la Brújula de las Emociones
+  initEmotionsModule();
+
   // 6. Módulo del Volcán (Gestión de la Rabia)
   initVolcanoModule();
 
@@ -644,4 +653,298 @@ function initMamaSosModal() {
       }
     });
   }
+}
+
+/* ============================================================
+   9. EL PODER DEL TODAVÍA (MENTALIDAD DE CRECIMIENTO)
+   ============================================================ */
+function initGrowthMindsetModule() {
+  // Transformador de pensamientos bloqueados
+  const items = document.querySelectorAll('.thought-item');
+
+  items.forEach(item => {
+    const btn = item.querySelector('.transform-btn');
+    const afterEl = item.querySelector('.thought-after');
+
+    if (btn && afterEl) {
+      btn.addEventListener('click', () => {
+        item.classList.add('transformed');
+        btn.classList.add('hidden');
+        afterEl.classList.remove('hidden');
+
+        // Campanitas mágicas si el motor de audio está disponible
+        if (window.calmingAudio) {
+          window.calmingAudio.initContext();
+          window.calmingAudio.playSingleChime(523.25);
+          setTimeout(() => window.calmingAudio.playSingleChime(659.25), 180);
+          setTimeout(() => window.calmingAudio.playSingleChime(783.99), 360);
+        }
+      });
+    }
+  });
+
+  // Gimnasio del cerebro (Contador de intentos valientes)
+  const addPointBtn = document.getElementById('addBrainPointBtn');
+  const levelTitle = document.getElementById('brainLevelTitle');
+  const progressFill = document.getElementById('brainProgressFill');
+  const pointsText = document.getElementById('brainPointsText');
+  const brainIcon = document.getElementById('brainIcon');
+
+  let brainPoints = 1;
+  try {
+    brainPoints = parseInt(localStorage.getItem('faro_brain_points') || '1', 10);
+  } catch(e) {}
+
+  function updateBrainGymUI() {
+    if (!pointsText || !progressFill || !levelTitle) return;
+
+    pointsText.textContent = `${brainPoints} intento${brainPoints === 1 ? '' : 's'} valiente${brainPoints === 1 ? '' : 's'} acumulado${brainPoints === 1 ? '' : 's'}`;
+
+    if (brainPoints <= 2) {
+      levelTitle.textContent = '🌱 ¡Cerebrito Curioso en Entrenamiento!';
+      progressFill.style.width = `${Math.min(100, brainPoints * 33)}%`;
+      if (brainIcon) brainIcon.textContent = '🧠🌱';
+    } else if (brainPoints <= 5) {
+      levelTitle.textContent = '⚡ ¡Músculo Mental Elástico y Fuerte!';
+      progressFill.style.width = `${Math.min(100, (brainPoints / 5) * 100)}%`;
+      if (brainIcon) brainIcon.textContent = '🧠⚡';
+    } else {
+      levelTitle.textContent = '💎 ¡Mente Invencible de Diamante!';
+      progressFill.style.width = '100%';
+      if (brainIcon) brainIcon.textContent = '🧠💎👑';
+    }
+  }
+
+  if (addPointBtn) {
+    addPointBtn.addEventListener('click', () => {
+      brainPoints++;
+      try {
+        localStorage.setItem('faro_brain_points', brainPoints.toString());
+      } catch(e) {}
+      updateBrainGymUI();
+
+      // Efecto sonoro de logro
+      if (window.calmingAudio) {
+        window.calmingAudio.initContext();
+        window.calmingAudio.playSingleChime(659.25);
+        setTimeout(() => window.calmingAudio.playSingleChime(880.00), 200);
+      }
+
+      addPointBtn.textContent = '¡Fuerza Cerebral Añadida! ✨';
+      setTimeout(() => {
+        addPointBtn.textContent = '¡Hoy lo he intentado con ganas! 💥 (+1 Flexión Cerebral)';
+      }, 2000);
+    });
+  }
+
+  updateBrainGymUI();
+}
+
+/* ============================================================
+   10. EL CAPITÁN SABIO (COOPERACIÓN Y RESPETO)
+   ============================================================ */
+function initTeamModule() {
+  // Campanitas al sellar pactos o revelar dilemas
+  const dilemmas = document.querySelectorAll('.dilemma-card');
+  dilemmas.forEach(card => {
+    card.addEventListener('click', () => {
+      if (card.classList.contains('revealed') && window.calmingAudio) {
+        window.calmingAudio.initContext();
+        window.calmingAudio.playSingleChime(587.33);
+        setTimeout(() => window.calmingAudio.playSingleChime(880.00), 160);
+      }
+    });
+  });
+
+  const pactItems = document.querySelectorAll('.pact-item');
+  pactItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const isSealed = item.classList.contains('sealed');
+      const statusSpan = item.querySelector('.pact-status');
+      if (statusSpan) {
+        statusSpan.textContent = isSealed ? '¡Sellado con Honor! 🌟' : 'Toca para sellar 🤝';
+      }
+      if (isSealed && window.calmingAudio) {
+        window.calmingAudio.initContext();
+        window.calmingAudio.playSingleChime(523.25);
+        setTimeout(() => window.calmingAudio.playSingleChime(659.25), 180);
+      }
+    });
+  });
+
+  // Botón sumar medalla de equipo
+  const addMedalBtn = document.getElementById('addTeamMedalBtn');
+  const medalFeedback = document.getElementById('teamMedalFeedback');
+
+  if (addMedalBtn && medalFeedback) {
+    addMedalBtn.addEventListener('click', () => {
+      let medals = 0;
+      try {
+        medals = parseInt(localStorage.getItem('faro_team_medals') || '0', 10) + 1;
+        localStorage.setItem('faro_team_medals', medals.toString());
+      } catch(e) {}
+
+      medalFeedback.classList.remove('hidden');
+      medalFeedback.textContent = `⛵ ¡Medalla de Gran Capitán conseguida! Lleváis ${medals} medalla${medals === 1 ? '' : 's'} de respeto mutuo.`;
+
+      if (window.calmingAudio) {
+        window.calmingAudio.initContext();
+        window.calmingAudio.playSingleChime(659.25);
+        setTimeout(() => window.calmingAudio.playSingleChime(783.99), 160);
+        setTimeout(() => window.calmingAudio.playSingleChime(1046.50), 320);
+      }
+
+      setTimeout(() => {
+        medalFeedback.classList.add('hidden');
+      }, 5000);
+    });
+  }
+}
+
+/* ============================================================
+   11. LA BRÚJULA DE LAS EMOCIONES
+   ============================================================ */
+function initEmotionsModule() {
+  const emotionData = {
+    rabia: {
+      name: 'La Rabia o Ira',
+      icon: '🔥',
+      colorBadge: 'Rojo Fuego',
+      sensation: 'Puños apretados, mandíbula tensa, corazón rápido y calor que sube por el pecho y la cara.',
+      message: 'Te avisa de que algo te parece injusto o de que has perdido el control. ¡La rabia no es mala, pero no permitimos que queme a mamá ni a los demás!',
+      superpower: 'La respiración del dragón, apretar fuerte los limones mágicos y decir: "Mamá, tengo muchísima rabia ahora mismo".',
+      secret: '💡 A veces la rabia es solo un disfraz para tapar el miedo o la tristeza.'
+    },
+    miedo: {
+      name: 'El Miedo o Temblor',
+      icon: '⚡',
+      colorBadge: 'Morado Misterio',
+      sensation: 'Tripa fría como un cubito de hielo, piernas que quieren correr o esconderse y ganas de pedir socorro.',
+      message: 'Te avisa de que te sientes en peligro o inseguro. Tu cuerpo busca protección.',
+      superpower: 'Buscar la mano de mamá, sentir su abrazo tibio y recordar: "Todo peligro del pasado quedó atrás. Aquí y ahora estoy a salvo".',
+      secret: '💡 Decir "tengo miedo" es de los niños más valientes del mundo.'
+    },
+    tristeza: {
+      name: 'La Tristeza o Lluvia Suave',
+      icon: '🌧️',
+      colorBadge: 'Azul Calma',
+      sensation: 'Nudo apretado en la garganta, ojos brillantes con ganas de agüita y cuerpo pesado sin ganas de jugar.',
+      message: 'Te avisa de que has perdido algo que querías o de que necesitas cariño y descanso.',
+      superpower: 'Llorar cuando lo necesitas (las lágrimas limpian el corazón como la lluvia riega las flores) y pedir un beso tierno de mamá.',
+      secret: '💡 La tristeza siempre pasa y da paso a un arcoíris nuevo.'
+    },
+    frustracion: {
+      name: 'La Frustración',
+      icon: '🌪️',
+      colorBadge: 'Naranja Remolino',
+      sensation: 'Impaciencia, cabeza caliente y ganas de tirar al suelo lo que estás dibujando o construyendo.',
+      message: 'Te avisa de que quieres conseguir algo ya mismo, pero todavía necesitas práctica.',
+      superpower: '¡La llave mágica del TODAVÍA! Respira hondo 3 veces, deja el juego a un lado 2 minutos y pide ayuda a mamá.',
+      secret: '💡 Cada vez que algo no sale a la primera, ¡tu cerebro está haciendo gimnasia!'
+    },
+    verguenza: {
+      name: 'La Vergüenza',
+      icon: '🙈',
+      colorBadge: 'Rosa Rubor',
+      sensation: 'Mejillas y orejas ardiendo como una estufa, ganas de meterte dentro de un caparazón de tortuga o enfadarte para que no te miren.',
+      message: 'Te avisa de que tienes miedo de equivocarte o de que piensen que has hecho algo mal.',
+      superpower: 'Recordar que equivocarse es normal para todo el mundo. Mamá te ama con todo su ser, cometas los errores que cometas.',
+      secret: '💡 Nadie nace sabiéndolo todo. ¡Eres un gran explorador!'
+    },
+    alegria: {
+      name: 'La Alegría',
+      icon: '☀️',
+      colorBadge: 'Amarillo Sol',
+      sensation: 'Sonrisa que no cabe en la cara, cosquillitas saltarinas en los pies y energía para cantar y bailar.',
+      message: 'Te avisa de que algo te gusta, te hace feliz y llena tu faro de luz dorada.',
+      superpower: 'Compartir esa alegría con mamá, dar un abrazo saltarín y guardar ese recuerdo bonito en el Cofre Dorado.',
+      secret: '💡 Tu sonrisa ilumina a todas las personas que tienes cerca.'
+    },
+    calma: {
+      name: 'La Calma y Paz',
+      icon: '🌊',
+      colorBadge: 'Verde Esmeralda',
+      sensation: 'Músculos sueltos como plastilina tibia, respiración lenta como una ola suave y mente en paz.',
+      message: 'Te dice que tu cuerpo está seguro, lleno de amor y listo para disfrutar o descansar.',
+      superpower: 'Cerrar los ojitos, escuchar la música relajante y sentir que eres un niño profundamente querido.',
+      secret: '💡 La calma es tu verdadero hogar, y siempre puedes volver a ella.'
+    }
+  };
+
+  const pickerBtns = document.querySelectorAll('.emotion-btn');
+  const detailBox = document.getElementById('emotionDetailBox');
+
+  function renderEmotionDetail(key) {
+    if (!detailBox) return;
+    const data = emotionData[key];
+    if (!data) return;
+
+    detailBox.innerHTML = `
+      <div class="emotion-detail-header">
+        <span class="emotion-big-icon">${data.icon}</span>
+        <div>
+          <h3 class="emotion-detail-title">${data.name}</h3>
+          <span class="emotion-badge-sub">Color: ${data.colorBadge}</span>
+        </div>
+      </div>
+      <div class="emotion-somatic-box">
+        <strong>📍 ¿Dónde se siente en el cuerpo?</strong>
+        <p>${data.sensation}</p>
+      </div>
+      <div class="emotion-somatic-box" style="background: rgba(255, 209, 102, 0.08);">
+        <strong>📬 ¿Qué mensaje te trae?</strong>
+        <p>${data.message}</p>
+      </div>
+      <div class="emotion-superpower-box">
+        <strong>🪄 Superpoder para gestionarla:</strong>
+        <p>${data.superpower}</p>
+      </div>
+      <div class="emotion-secret-box" style="background: rgba(114, 239, 221, 0.1);">
+        <p>${data.secret}</p>
+      </div>
+    `;
+
+    // Sonido suave
+    if (window.calmingAudio) {
+      window.calmingAudio.initContext();
+      window.calmingAudio.playSingleChime(523.25);
+    }
+  }
+
+  pickerBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      pickerBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const emotionKey = btn.getAttribute('data-emotion');
+      renderEmotionDetail(emotionKey);
+    });
+  });
+
+  // Render inicial
+  renderEmotionDetail('rabia');
+
+  // Check-in diario de emociones
+  const feelTags = document.querySelectorAll('.feel-tag');
+  const checkinResult = document.getElementById('checkinResult');
+  const checkinText = document.getElementById('checkinText');
+
+  feelTags.forEach(tag => {
+    tag.addEventListener('click', () => {
+      feelTags.forEach(t => t.classList.remove('selected'));
+      tag.classList.add('selected');
+      const text = tag.getAttribute('data-tag');
+
+      checkinResult.classList.remove('hidden');
+      checkinText.innerHTML = `
+        Hoy sientes: <strong>"${text}"</strong>.<br>
+        Es genial que te des cuenta de lo que siente tu cuerpo. Mamá te comprende, te acompaña y te da un abrazo protector.
+      `;
+
+      if (window.calmingAudio) {
+        window.calmingAudio.initContext();
+        window.calmingAudio.playSingleChime(659.25);
+        setTimeout(() => window.calmingAudio.playSingleChime(880.00), 160);
+      }
+    });
+  });
 }

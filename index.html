@@ -79,6 +79,21 @@
         <span class="tab-title">Mi Faro Interior</span>
         <span class="tab-desc">Descubre tu valor</span>
       </button>
+      <button class="nav-tab" data-target="isla-todavia">
+        <span class="tab-emoji">🌱</span>
+        <span class="tab-title">El "Todavía"</span>
+        <span class="tab-desc">Mente de gigante</span>
+      </button>
+      <button class="nav-tab" data-target="isla-equipo">
+        <span class="tab-emoji">🤝</span>
+        <span class="tab-title">Capitán Sabio</span>
+        <span class="tab-desc">Equipo y Respeto</span>
+      </button>
+      <button class="nav-tab" data-target="isla-emociones">
+        <span class="tab-emoji">🎨</span>
+        <span class="tab-title">Mis Emociones</span>
+        <span class="tab-desc">Brújula mágica</span>
+      </button>
       <button class="nav-tab" data-target="isla-volcan">
         <span class="tab-emoji">🌋</span>
         <span class="tab-title">Domador de Rabia</span>
@@ -221,6 +236,14 @@
                   <span class="mantra-icon">⭐</span>
                   <p><strong>"Mamá me ama con todo su corazón, hoy, mañana y siempre."</strong></p>
                 </div>
+                <div class="mantra-card" onclick="this.classList.toggle('highlight')">
+                  <span class="mantra-icon">🌱</span>
+                  <p><strong>"Si algo no me sale hoy, uso la palabra mágica: ¡TODAVÍA! Mi cerebro es elástico y aprende."</strong></p>
+                </div>
+                <div class="mantra-card" onclick="this.classList.toggle('highlight')">
+                  <span class="mantra-icon">🤝</span>
+                  <p><strong>"Soy un líder noble: respeto a mamá, juego en equipo y sé ganar y perder con una sonrisa."</strong></p>
+                </div>
               </div>
 
               <div class="sleep-wishes">
@@ -288,6 +311,353 @@
               <span>"Creo en mí mismo y cada día aprendo algo nuevo"</span>
             </div>
             <button id="restartQuizBtn" class="action-btn">Volver a jugar con las preguntas 🔄</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECCIÓN NUEVA: EL PODER DEL TODAVÍA (MENTALIDAD DE CRECIMIENTO) ================= -->
+      <section id="isla-todavia" class="content-section">
+        <!-- El Secreto del Cerebro Elástico -->
+        <div class="card growth-card">
+          <div class="card-badge">🧠🌱 Mentalidad de Crecimiento</div>
+          <h2>El Secreto de tu Cerebro Elástico</h2>
+          <div class="story-box">
+            <p class="story-paragraph">
+              ¿Sabías que tu cerebro <strong>no es una piedra quieta</strong>? ¡Es como un supermúsculo de plastilina mágica! 🦸‍♂️
+            </p>
+            <p class="story-paragraph">
+              Cuando algo es difícil o te equivocas, tu cerebro no está fallando: <strong>¡está haciendo flexiones y creando nuevos puentes de luz mágicos!</strong>
+            </p>
+            <div class="highlight-quote growth-quote">
+              <p>
+                🪄 <strong>La Palabra Mágica más poderosa del universo:</strong><br>
+                Nunca digas: <em>"No sé"</em>. Di: <strong>"No sé... ¡TODAVÍA!"</strong><br>
+                Nunca digas: <em>"No puedo"</em>. Di: <strong>"No puedo... ¡TODAVÍA!"</strong><br>
+                Nunca digas: <em>"No me sale"</em>. Di: <strong>"Estoy aprendiendo... ¡Y CADA DÍA SOY MÁS FUERTE!"</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- El Transformador Mágico de Pensamientos -->
+        <div class="card transformer-card">
+          <div class="card-badge">🪄 El Transformador de Pensamientos</div>
+          <h2>Toca la Varita del "TODAVÍA"</h2>
+          <p class="section-intro">
+            Cuando te sientas bloqueado por un "no puedo", toca la varita mágica para ver cómo se transforma en una frase de supercampeón:
+          </p>
+
+          <div class="transformer-list" id="transformerList">
+            <!-- Caso 1 -->
+            <div class="thought-item" data-transformed="false">
+              <div class="thought-before">
+                <span class="thought-emoji">🔒☁️</span>
+                <p class="thought-text">"¡No sé hacer esto!"</p>
+              </div>
+              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+                <span class="wand-icon">🪄</span>
+                <span>¡Usar el Poder del Todavía!</span>
+              </button>
+              <div class="thought-after hidden">
+                <span class="thought-emoji">🌟🌱</span>
+                <p class="thought-after-text">"¡No lo sé... <strong>TODAVÍA</strong>! Pero si practico un poquito cada día, ¡mi cerebro aprenderá!"</p>
+              </div>
+            </div>
+
+            <!-- Caso 2 -->
+            <div class="thought-item" data-transformed="false">
+              <div class="thought-before">
+                <span class="thought-emoji">🔒☁️</span>
+                <p class="thought-text">"¡Me ha salido mal, qué rabia!"</p>
+              </div>
+              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+                <span class="wand-icon">🪄</span>
+                <span>¡Usar el Poder del Todavía!</span>
+              </button>
+              <div class="thought-after hidden">
+                <span class="thought-emoji">🌟🌱</span>
+                <p class="thought-after-text">"¡Los errores son mis maestros! Cada fallo me enseña el camino para hacerlo mejor."</p>
+              </div>
+            </div>
+
+            <!-- Caso 3 -->
+            <div class="thought-item" data-transformed="false">
+              <div class="thought-before">
+                <span class="thought-emoji">🔒☁️</span>
+                <p class="thought-text">"¡Es demasiado difícil, no puedo!"</p>
+              </div>
+              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+                <span class="wand-icon">🪄</span>
+                <span>¡Usar el Poder del Todavía!</span>
+              </button>
+              <div class="thought-after hidden">
+                <span class="thought-emoji">🌟🌱</span>
+                <p class="thought-after-text">"¡No puedo... <strong>TODAVÍA</strong>! Voy a respirar, pedir ayuda a mamá y probar de otra manera."</p>
+              </div>
+            </div>
+
+            <!-- Caso 4 -->
+            <div class="thought-item" data-transformed="false">
+              <div class="thought-before">
+                <span class="thought-emoji">🔒☁️</span>
+                <p class="thought-text">"¡A otros niños les sale mejor que a mí!"</p>
+              </div>
+              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+                <span class="wand-icon">🪄</span>
+                <span>¡Usar el Poder del Todavía!</span>
+              </button>
+              <div class="thought-after hidden">
+                <span class="thought-emoji">🌟🌱</span>
+                <p class="thought-after-text">"¡Cada uno viaja a su propio ritmo! Yo tengo mis propios talentos y cada día crezco más."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gimnasio del Cerebro: Contador de Intentos Valientes -->
+        <div class="card brain-gym-card">
+          <div class="card-badge">🏋️‍♂️ Gimnasio de Neuronas</div>
+          <h2>El Medidor de Intentos Valientes</h2>
+          <p class="section-intro">
+            Cada vez que hoy hayas intentado algo difícil (aunque no haya salido a la primera), ¡tu cerebro ha hecho pesas! Pulsa el botón para sumar energía cerebral:
+          </p>
+
+          <div class="brain-score-box">
+            <div class="brain-icon-animate" id="brainIcon">🧠⚡</div>
+            <div class="brain-level-label">Nivel actual de tu cerebro:</div>
+            <h3 class="brain-level-title" id="brainLevelTitle">¡Cerebro Curioso en Entrenamiento!</h3>
+            <div class="brain-progress-bar">
+              <div class="brain-progress-fill" id="brainProgressFill" style="width: 25%;"></div>
+            </div>
+            <div class="brain-points-text" id="brainPointsText">1 intento valiente acumulado hoy</div>
+            <button id="addBrainPointBtn" class="action-btn brain-boost-btn">¡Hoy lo he intentado con ganas! 💥 (+1 Flexión Cerebral)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECCIÓN NUEVA: EL CAPITÁN SABIO (COOPERACIÓN, RESPETO Y LIDERAZGO NOBLE) ================= -->
+      <section id="isla-equipo" class="content-section">
+        <!-- El Secreto del Gran Capitán -->
+        <div class="card captain-card">
+          <div class="card-badge">🧭⚓ Liderazgo Noble</div>
+          <h2>El Secreto del Gran Capitán</h2>
+          <div class="story-box">
+            <p class="story-paragraph">
+              Tienes una fuerza de líder increíble. Pero, ¿sabes qué hace a los <strong>mejores capitanes del mundo</strong>? ⛵
+            </p>
+            <p class="story-paragraph">
+              Un capitán de verdad no manda a gritos ni intenta pisar a los demás para ser el primero. ¡Nadie puede navegar un gran barco él solo! 
+              Un gran líder <strong>cuida a su tripulación, escucha, respeta y ayuda a los demás a brillar</strong>.
+            </p>
+            <div class="highlight-quote team-quote">
+              <p>
+                🤝 <strong>La Regla de Oro de los Campeones Nobles:</strong><br>
+                ✨ <em>"Ganar es divertido, pero jugar en equipo es invencible."</em><br>
+                ✨ <em>"Saber perder y felicitar al otro te convierte en un héroe de verdad."</em><br>
+                ✨ <em>"La fuerza más grande es tratar a mamá y a mis amigos con respeto."</em>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- El Radar del Respeto: Decisiones de Capitán -->
+        <div class="card radar-card">
+          <div class="card-badge">🎯 El Radar de Decisiones</div>
+          <h2>¿Qué hace un Gran Capitán?</h2>
+          <p class="section-intro">
+            Toca cada situación para descubrir la respuesta de un auténtico líder respetuoso:
+          </p>
+
+          <div class="dilemmas-list">
+            <!-- Dilema 1: Cuando otro gana -->
+            <div class="dilemma-card" onclick="this.classList.toggle('revealed')">
+              <div class="dilemma-header">
+                <span class="dilemma-icon">🎲🏆</span>
+                <h4>1. Estamos jugando y gana otro niño o mamá...</h4>
+              </div>
+              <div class="dilemma-wrong">
+                <span>❌ La trampa del enfado:</span> "¡Hiciste trampa, no vale, me enfado y tiro las cosas!"
+              </div>
+              <div class="dilemma-right">
+                <span>👑 La respuesta del Gran Capitán:</span>
+                <p>Respiro hondo, le choco los cinco y digo: <strong>"¡Bien jugado! ¡La próxima intentaré ganar yo!"</strong>. Saber perder con una sonrisa demuestra que eres fuerte y seguro de ti mismo.</p>
+              </div>
+              <div class="tap-hint">Toca para ver el secreto del Capitán ✨</div>
+            </div>
+
+            <!-- Dilema 2: Mamá y yo somos equipo -->
+            <div class="dilemma-card" onclick="this.classList.toggle('revealed')">
+              <div class="dilemma-header">
+                <span class="dilemma-icon">🛡️❤️</span>
+                <h4>2. Mamá me dice que pare un juego o me pone un límite...</h4>
+              </div>
+              <div class="dilemma-wrong">
+                <span>❌ La trampa de la falta de respeto:</span> "Gritarle o decirle palabras feas a mamá."
+              </div>
+              <div class="dilemma-right">
+                <span>👑 La respuesta del Gran Capitán:</span>
+                <p>Mamá no es mi rival, ¡es la capitana que más me ama del mundo! Si tengo rabia, le digo: <strong>"Mamá, estoy enfadado, pero te respeto. Necesito un abrazo o calmarme"</strong>. En nuestro equipo nunca hay insultos.</p>
+              </div>
+              <div class="tap-hint">Toca para ver el secreto del Capitán ✨</div>
+            </div>
+
+            <!-- Dilema 3: Ayudar a los demás -->
+            <div class="dilemma-card" onclick="this.classList.toggle('revealed')">
+              <div class="dilemma-header">
+                <span class="dilemma-icon">🤲🌱</span>
+                <h4>3. Veo que a otro niño le cuesta hacer algo o se le cae un juguete...</h4>
+              </div>
+              <div class="dilemma-wrong">
+                <span>❌ La trampa de la burla:</span> "Reírme o presumir de que yo soy mejor."
+              </div>
+              <div class="dilemma-right">
+                <span>👑 La respuesta del Gran Capitán:</span>
+                <p>Me acerco y le digo: <strong>"¿Te echo una mano?"</strong>. Los líderes valientes usan su fuerza para levantar a los demás, nunca para hacerles sentir pequeños.</p>
+              </div>
+              <div class="tap-hint">Toca para ver el secreto del Capitán ✨</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- El Pacto de la Tripulación: Mamá y Eric -->
+        <div class="card pact-card">
+          <div class="card-badge">📜 El Pacto de Honor del Equipo</div>
+          <h2>Nuestro Juramento de Respeto</h2>
+          <p class="section-intro">
+            Mamá y tú sois el mejor equipo del mundo. Tocad juntos cada compromiso para sellar el pacto con luz dorada:
+          </p>
+
+          <div class="pact-grid" id="pactGrid">
+            <div class="pact-item" onclick="this.classList.toggle('sealed')">
+              <span class="pact-emoji">🕊️</span>
+              <h4>Sin Faltas de Respeto</h4>
+              <p>Podemos enfadarnos, pero nos hablamos con cariño y respeto.</p>
+              <span class="pact-status">Toca para sellar 🤝</span>
+            </div>
+            <div class="pact-item" onclick="this.classList.toggle('sealed')">
+              <span class="pact-emoji">🤝</span>
+              <h4>Trabajo en Equipo</h4>
+              <p>Nos ayudamos en casa, colaboramos y nos escuchamos.</p>
+              <span class="pact-status">Toca para sellar 🤝</span>
+            </div>
+            <div class="pact-item" onclick="this.classList.toggle('sealed')">
+              <span class="pact-emoji">🏅</span>
+              <h4>Saber Ganar y Perder</h4>
+              <p>Disfruto del juego, felicito a los demás y sonrío.</p>
+              <span class="pact-status">Toca para sellar 🤝</span>
+            </div>
+            <div class="pact-item" onclick="this.classList.toggle('sealed')">
+              <span class="pact-emoji">🛡️</span>
+              <h4>Protección y Amor</h4>
+              <p>Mamá me cuida y yo confío en su amor incondicional.</p>
+              <span class="pact-status">Toca para sellar 🤝</span>
+            </div>
+          </div>
+
+          <div class="center-content">
+            <button id="addTeamMedalBtn" class="action-btn">¡Hoy hemos sido un Súper Equipo Respetuoso! 🏅 (+1 Medalla)</button>
+            <div id="teamMedalFeedback" class="chest-feedback hidden" style="margin-top: 12px;">
+              ¡Medalla de Honor añadida! Vuestro barco navega con calma y respeto mutuo. ⛵🌟
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECCIÓN NUEVA: LA BRÚJULA DE LAS EMOCIONES ================= -->
+      <section id="isla-emociones" class="content-section">
+        <!-- El Secreto de las Emociones -->
+        <div class="card emotions-intro-card">
+          <div class="card-badge">🎨 Brújula de Sentimientos</div>
+          <h2>El Mapa de tus Emociones</h2>
+          <div class="story-box">
+            <p class="story-paragraph">
+              Las emociones son como <strong>visitas mágicas</strong> que llegan a tu cuerpo. ¡Ninguna emoción es mala! 🌈
+            </p>
+            <p class="story-paragraph">
+              Cada una viene a traerte una carta importante. Tú eres la casa: puedes abrirles la puerta, escuchar lo que te dicen y dejarlas marchar sin necesidad de romper cosas ni faltar al respeto.
+            </p>
+
+            <div class="highlight-quote emotions-quote">
+              <p>
+                🕵️‍♂️ <strong>El Gran Secreto del Disfraz de la Rabia:</strong><br>
+                ¿Sabías que casi siempre la rabia es un <strong>disfraz</strong>?<br>
+                Por fuera parece un volcán ardiendo... pero si miras dentro de tu corazón, muchas veces en realidad es <strong>MIEDO</strong>, <strong>TRISTEZA</strong> o <strong>CANSANCIO</strong>.<br>
+                ✨ Cuando le dices a mamá: <em>"Mamá, tengo miedo"</em> o <em>"Estoy triste"</em>, ¡la rabia se apaga sola como por arte de magia!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- El Explorador de Emociones y Dónde se Sienten en el Cuerpo -->
+        <div class="card emotion-explorer-card">
+          <div class="card-badge">🧭 Toca cada Emoción para Conocerla</div>
+          <h2>¿Cómo se siente cada visita en tu cuerpo?</h2>
+          <p class="section-intro">
+            Toca una emoción para descubrir su color, dónde se esconde en tu cuerpo y qué superpoder te ayuda a gestionarla:
+          </p>
+
+          <div class="emotions-picker-grid" id="emotionsPickerGrid">
+            <button class="emotion-btn rage active" data-emotion="rabia">
+              <span class="emo-icon">🔥</span>
+              <span class="emo-name">Rabia / Ira</span>
+            </button>
+            <button class="emotion-btn fear" data-emotion="miedo">
+              <span class="emo-icon">⚡</span>
+              <span class="emo-name">Miedo</span>
+            </button>
+            <button class="emotion-btn sadness" data-emotion="tristeza">
+              <span class="emo-icon">🌧️</span>
+              <span class="emo-name">Tristeza</span>
+            </button>
+            <button class="emotion-btn frustration" data-emotion="frustracion">
+              <span class="emo-icon">🌪️</span>
+              <span class="emo-name">Frustración</span>
+            </button>
+            <button class="emotion-btn shame" data-emotion="verguenza">
+              <span class="emo-icon">🙈</span>
+              <span class="emo-name">Vergüenza</span>
+            </button>
+            <button class="emotion-btn joy" data-emotion="alegria">
+              <span class="emo-icon">☀️</span>
+              <span class="emo-name">Alegría</span>
+            </button>
+            <button class="emotion-btn peace" data-emotion="calma">
+              <span class="emo-icon">🌊</span>
+              <span class="emo-name">Calma y Paz</span>
+            </button>
+          </div>
+
+          <!-- Ficha de detalle de la emoción seleccionada -->
+          <div class="emotion-detail-box" id="emotionDetailBox">
+            <!-- Rellenado dinámicamente con JavaScript -->
+          </div>
+        </div>
+
+        <!-- El Escáner de Hoy: ¿Cómo me siento ahora mismo? -->
+        <div class="card checkin-card">
+          <div class="card-badge">🩺 Termómetro del Corazón</div>
+          <h2>¿Qué visita tienes en tu cuerpo hoy?</h2>
+          <p class="section-intro">
+            Elige cómo te sientes ahora para compartirlo con mamá. ¡Mamá siempre te escucha con amor!
+          </p>
+
+          <div class="feelings-tag-list" id="feelingsTagList">
+            <button class="feel-tag" data-tag="Tengo mucha energía y ganas de reír">😄 Con energía</button>
+            <button class="feel-tag" data-tag="Noto calor o fuego por dentro">🔥 Con fuego dentro</button>
+            <button class="feel-tag" data-tag="Tengo miedo o me siento inquieto">😟 Con algo de miedo</button>
+            <button class="feel-tag" data-tag="Estoy triste o tengo ganas de llorar">😢 Un poco triste</button>
+            <button class="feel-tag" data-tag="Estoy cansado y necesito descansar">😴 Cansado</button>
+            <button class="feel-tag" data-tag="Me siento tranquilo y en paz">😌 En calma total</button>
+          </div>
+
+          <div id="checkinResult" class="checkin-result hidden">
+            <div class="checkin-feedback-bubble">
+              <span class="checkin-emoji">💖</span>
+              <div>
+                <h4 id="checkinTitle">¡Gracias por escuchar a tu cuerpo!</h4>
+                <p id="checkinText">Contárselo a mamá hace que tu corazón se sienta ligero y seguro.</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
