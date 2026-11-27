@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>El Faro de la Calma - Espacio de Paz y Fortaleza</title>
+  <meta name="description" content="Espacio de reflexión nocturna, regulación emocional y autoestima para niños y familias.">
+  <meta name="theme-color" content="#131b2e">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fondo dinámico con cielo estrellado y faro -->
+  <div class="sky-background" id="skyBg">
+    <div class="stars-container" id="starsContainer"></div>
+    <div class="moon"></div>
+    <div class="clouds-layer"></div>
+    <div class="sea-layer">
+      <div class="wave wave1"></div>
+      <div class="wave wave2"></div>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <!-- Barra superior -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="lighthouse-icon" id="headerLighthouse">
+          <span class="lighthouse-emoji">🏮</span>
+          <div class="light-beam-glow"></div>
+        </div>
+        <div>
+          <h1 class="app-title">El Faro de la Calma</h1>
+          <p class="app-subtitle">Nuestra Isla de Paz y Amor</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <!-- Control de Música / Sonido Ambiental -->
+        <button id="ambientSoundBtn" class="pill-btn music-btn" title="Música relajante">
+          <span class="btn-icon" id="musicIcon">🎵</span>
+          <span class="btn-text" id="musicLabel">Música</span>
+        </button>
+        <!-- Rincón SOS Mamá -->
+        <button id="openMamaSosBtn" class="pill-btn sos-btn" title="Rincón SOS para Mamá">
+          <span class="btn-icon">🛡️</span>
+          <span class="btn-text">Mamá SOS</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Reproductor flotante de audio ambiente / música relajante -->
+    <div id="audioBar" class="audio-bar hidden">
+      <div class="audio-info">
+        <span class="music-note">✨</span>
+        <span id="currentTrackName">Olas del Mar & Brisa de Paz</span>
+      </div>
+      <div class="audio-controls">
+        <button id="togglePlayBtn" class="sound-control-btn" title="Pausar / Reproducir">⏸️</button>
+        <button id="nextSoundtrackBtn" class="sound-control-btn" title="Cambiar melodía">🔀</button>
+        <div class="volume-slider-wrap">
+          <span class="vol-icon">🔉</span>
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.7">
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación principal en pestañas / islas -->
+    <nav class="islands-nav">
+      <button class="nav-tab active" data-target="isla-noche">
+        <span class="tab-emoji">🌙</span>
+        <span class="tab-title">Viaje Nocturno</span>
+        <span class="tab-desc">Meditación y Paz</span>
+      </button>
+      <button class="nav-tab" data-target="isla-autoestima">
+        <span class="tab-emoji">💎</span>
+        <span class="tab-title">Mi Faro Interior</span>
+        <span class="tab-desc">Descubre tu valor</span>
+      </button>
+      <button class="nav-tab" data-target="isla-volcan">
+        <span class="tab-emoji">🌋</span>
+        <span class="tab-title">Domador de Rabia</span>
+        <span class="tab-desc">Enfriar el volcán</span>
+      </button>
+      <button class="nav-tab" data-target="isla-superpoderes">
+        <span class="tab-emoji">🌟</span>
+        <span class="tab-title">Mis Estrellas</span>
+        <span class="tab-desc">Mis logros de hoy</span>
+      </button>
+    </nav>
+
+    <!-- CONTENEDOR DE SECCIONES -->
+    <main class="main-content">
+
+      <!-- ================= SECCIÓN 1: VIAJE NOCTURNO (RITUAL DE SUEÑO & MEDITACIÓN) ================= -->
+      <section id="isla-noche" class="content-section active">
+        <div class="card hero-card">
+          <div class="card-badge">🌙 Momento de Conexión de Cada Noche</div>
+          <h2>El Viaje en la Barca de las Estrellas</h2>
+          <p class="section-intro">
+            Este es nuestro momento sagrado del día. Nos tumbamos juntos, dejamos que la música nos acaricie y navegamos hacia un sueño seguro y feliz.
+          </p>
+
+          <!-- Pasos guiados interactivos para la noche -->
+          <div class="night-stepper" id="nightStepper">
+            <div class="steps-progress">
+              <div class="step-indicator active" data-step="1">1. Acurrucarse</div>
+              <div class="step-indicator" data-step="2">2. El Cofre Dorado</div>
+              <div class="step-indicator" data-step="3">3. El Escudo de Luz</div>
+              <div class="step-indicator" data-step="4">4. Palabras Mágicas</div>
+            </div>
+
+            <!-- Paso 1 -->
+            <div class="step-content active" id="nightStep1">
+              <div class="step-visual">
+                <div class="floating-bubble">🤗</div>
+              </div>
+              <h3 class="step-title">Paso 1: Abrazo de Seguridad</h3>
+              <p class="step-description">
+                Acurrucaos muy juntitos. Pon tu cabecita en el hombro o pecho de mamá y siente cómo su corazón late con calma.
+              </p>
+              <div class="guidance-box">
+                <p class="guided-phrase">
+                  <strong>Mamá dice con voz suave:</strong><br>
+                  <em>"Aquí estás a salvo, mi amor. El día ya terminó, nada malo puede pasar. Yo estoy contigo y te cuido siempre."</em>
+                </p>
+              </div>
+              <button class="primary-btn next-step-btn" data-next="2">Estamos listos, vamos al paso 2 ✨</button>
+            </div>
+
+            <!-- Paso 2 -->
+            <div class="step-content" id="nightStep2">
+              <div class="step-visual">
+                <div class="floating-bubble">✨🎁✨</div>
+              </div>
+              <h3 class="step-title">Paso 2: El Cofre de los 3 Regalos</h3>
+              <p class="step-description">
+                Vamos a meter 3 cosas bonitas que nos hayan gustado del día en nuestro cofre mágico para dormir con una sonrisa.
+              </p>
+              
+              <div class="chest-container">
+                <div class="gift-row">
+                  <span class="gift-num">1</span>
+                  <input type="text" id="giftInput1" class="gift-input" placeholder="Mamá dice algo bonito de ti hoy...">
+                </div>
+                <div class="gift-row">
+                  <span class="gift-num">2</span>
+                  <input type="text" id="giftInput2" class="gift-input" placeholder="Tú dices algo bonito que te haya gustado...">
+                </div>
+                <div class="gift-row">
+                  <span class="gift-num">3</span>
+                  <input type="text" id="giftInput3" class="gift-input" placeholder="Algo divertido que hayamos hecho juntos...">
+                </div>
+                <button id="saveGiftsBtn" class="action-btn">Guardar en el Cofre Dorado 💛</button>
+                <div id="chestFeedback" class="chest-feedback hidden">¡Guardado con amor! Vuestras sonrisas brillan en el cielo.</div>
+              </div>
+
+              <div class="btn-group">
+                <button class="secondary-btn prev-step-btn" data-prev="1">Volver</button>
+                <button class="primary-btn next-step-btn" data-next="3">Siguiente paso ✨</button>
+              </div>
+            </div>
+
+            <!-- Paso 3 -->
+            <div class="step-content" id="nightStep3">
+              <div class="step-visual">
+                <div class="shield-aura" id="shieldAnimation">
+                  <span class="shield-core">🛡️💛</span>
+                </div>
+              </div>
+              <h3 class="step-title">Paso 3: La Cúpula de Luz Dorada</h3>
+              <p class="step-description">
+                Cierra suavemente los ojos y escucha la música.
+              </p>
+              <div class="guided-meditation-text">
+                <p>
+                  <em>"Imagina una burbuja dorada, calentita y brillante que rodea nuestra cama. Es una cúpula mágica e irrompible. Nada del pasado, ni ningún miedo, ni ninguna rabia puede entrar en ella."</em>
+                </p>
+                <p>
+                  <em>"Dentro solo estamos tú y yo, envueltos en un abrazo de luz. Siente tus pies relajados... tus piernas sueltas como plumas... tus hombros descansados... Tu cuerpo está seguro y en paz."</em>
+                </p>
+              </div>
+
+              <div class="breathing-circle-widget">
+                <div class="breath-text" id="nightBreathText">Toma aire suavemente...</div>
+                <div class="breath-circle" id="nightBreathCircle"></div>
+              </div>
+
+              <div class="btn-group">
+                <button class="secondary-btn prev-step-btn" data-prev="2">Volver</button>
+                <button class="primary-btn next-step-btn" data-next="4">Último paso: Palabras Mágicas 🌟</button>
+              </div>
+            </div>
+
+            <!-- Paso 4 -->
+            <div class="step-content" id="nightStep4">
+              <div class="step-visual">
+                <div class="stars-cascade">🌟💫⭐</div>
+              </div>
+              <h3 class="step-title">Paso 4: Palabras Mágicas de Fortaleza</h3>
+              <p class="step-description">
+                Repetid juntos estas palabras antes de cerrar los ojitos para dormir:
+              </p>
+              
+              <div class="mantras-list">
+                <div class="mantra-card" onclick="this.classList.toggle('highlight')">
+                  <span class="mantra-icon">💖</span>
+                  <p><strong>"Estoy a salvo con mamá. Mamá me protege siempre."</strong></p>
+                </div>
+                <div class="mantra-card" onclick="this.classList.toggle('highlight')">
+                  <span class="mantra-icon">🌈</span>
+                  <p><strong>"Soy un niño bueno, valioso y muy especial."</strong></p>
+                </div>
+                <div class="mantra-card" onclick="this.classList.toggle('highlight')">
+                  <span class="mantra-icon">🕊️</span>
+                  <p><strong>"Mi rabia se va con las olas del mar y mi calma se queda conmigo."</strong></p>
+                </div>
+                <div class="mantra-card" onclick="this.classList.toggle('highlight')">
+                  <span class="mantra-icon">⭐</span>
+                  <p><strong>"Mamá me ama con todo su corazón, hoy, mañana y siempre."</strong></p>
+                </div>
+              </div>
+
+              <div class="sleep-wishes">
+                <p class="sweet-dreams-text">Que tengas los sueños más bonitos y dulces del mundo. Buenas noches, mi valiente. 😴🌙</p>
+              </div>
+
+              <div class="btn-group">
+                <button class="secondary-btn prev-step-btn" data-prev="3">Volver</button>
+                <button class="primary-btn finish-night-btn" id="finishNightBtn">Completar Viaje Nocturno y Dejar Sonar la Música 🎶</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECCIÓN 2: AUTOESTIMA & EL ESPEJO MÁGICO ================= -->
+      <section id="isla-autoestima" class="content-section">
+        <!-- Explicación de la Autoestima a los 6 años -->
+        <div class="card intro-autoestima-card">
+          <div class="card-badge">💎 ¿Qué es la Autoestima?</div>
+          <h2>La Luz de tu Faro Interior</h2>
+          <div class="story-box">
+            <p class="story-paragraph">
+              Imagina que dentro de tu pecho tienes un <strong>faro mágico</strong>. 🏮
+            </p>
+            <p class="story-paragraph">
+              Ese faro tiene una luz brillante que se llama <strong>AUTOESTIMA</strong>. ¿Y sabes qué significa? Significa saber que <strong>eres una persona única, maravillosa y valiosa</strong> en el mundo entero.
+            </p>
+            <div class="highlight-quote">
+              <p>
+                ✨ <strong>Recuerda siempre esto:</strong><br>
+                Tu luz no se apaga cuando algo no te sale bien.<br>
+                Tu luz no se apaga cuando te enfadas o lloras.<br>
+                Tu luz brilla siempre porque eres tú, y mamá te ama incondicionalmente.
+              </p>
+            </div>
+            <div class="center-content">
+              <button id="igniteBeaconBtn" class="special-btn">¡Pulsa para Encender tu Faro Interior! 💡</button>
+            </div>
+            <div id="beaconGlowStatus" class="beacon-glow-status hidden">
+              ¡Tu faro está brillando al máximo! Eres un niño fuerte, capaz y muy querido. 🌟
+            </div>
+          </div>
+        </div>
+
+        <!-- El Espejo Amigo: Preguntas Interactivas adaptadas -->
+        <div class="card quiz-card">
+          <div class="card-badge">🪞 El Espejo Amigo</div>
+          <h2>¿Cómo se siente tu luz hoy?</h2>
+          <p class="section-intro">
+            Responde a estas preguntas fáciles con mamá. ¡Aquí no hay respuestas malas, todo lo que sientes está bien!
+          </p>
+
+          <div id="selfEsteemQuizContainer">
+            <!-- La pregunta se inyecta dinámicamente con app.js -->
+          </div>
+
+          <!-- Resultado / Diploma de Refuerzo Positivo -->
+          <div id="quizResultBox" class="quiz-result-box hidden">
+            <div class="trophy-emoji">🏆🌟</div>
+            <h3 id="resultTitle">¡Eres un Gran Explorador Valiente!</h3>
+            <p id="resultMessage" class="result-body"></p>
+            <div class="affirmation-badge">
+              <span>"Creo en mí mismo y cada día aprendo algo nuevo"</span>
+            </div>
+            <button id="restartQuizBtn" class="action-btn">Volver a jugar con las preguntas 🔄</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SECCIÓN 3: DOMADOR DE RABIA & ENFRIAR EL VOLCÁN ================= -->
+      <section id="isla-volcan" class="content-section">
+        <div class="card volcan-card">
+          <div class="card-badge">🌋 Gestión de la Ira y Autocontrol</div>
+          <h2>El Volcán y el Domador de Dragones</h2>
+          <p class="section-intro">
+            A veces, dentro del cuerpo sentimos un fuego gigante que quiere explotar. ¡Eso es la <strong>rabia</strong>! La rabia no es mala; nos avisa de que algo nos ha dolido o nos ha asustado. Pero <strong>tú eres el capitán de tu cuerpo</strong> y puedes aprender a enfriar el volcán sin quemar a nadie.
+          </p>
+
+          <!-- El Semáforo del Volcán -->
+          <div class="volcano-meter-box">
+            <h3>¿Cómo está tu volcán en este momento?</h3>
+            <div class="volcano-levels">
+              <button class="volcano-btn green" data-level="calma">
+                <span class="volcano-emoji">🟢 🌊</span>
+                <strong>Verde: Playa en Calma</strong>
+                <span>Me siento tranquilo y en paz</span>
+              </button>
+              <button class="volcano-btn yellow" data-level="chispa">
+                <span class="volcano-emoji">🟡 💨</span>
+                <strong>Amarillo: Sale Humo</strong>
+                <span>Noto tensión, me estoy molestando</span>
+              </button>
+              <button class="volcano-btn red" data-level="fuego">
+                <span class="volcano-emoji">🔴 🌋</span>
+                <strong>Rojo: ¡Lava Caliente!</strong>
+                <span>Tengo ganas de gritar o romper algo</span>
+              </button>
+            </div>
+            <div id="volcanoAdvice" class="volcano-advice hidden"></div>
+          </div>
+
+          <!-- Ejercicio 1: Técnica del Limón y la Roca (Apretar y Soltar) -->
+          <div class="subcard exercise-box">
+            <div class="subcard-header">
+              <span class="exercise-icon">🍋</span>
+              <h4>1. El Juego del Limón Mágico (Descarga Somática)</h4>
+            </div>
+            <p>
+              Cuando la rabia sube a los brazos y la mandíbula, vamos a engañar al cerebro para relajar los músculos:
+            </p>
+            <div class="steps-mini">
+              <div class="step-mini-item">
+                <strong>1. ¡Aprieta con fuerza!</strong> Cierra los puños como si exprimieras dos limones gigantes con todas tus fuerzas. Aprieta durante 5 segundos: <em>5... 4... 3... 2... 1...</em>
+              </div>
+              <div class="step-mini-item">
+                <strong>2. ¡Suelta de golpe!</strong> Abre las manos, sacúdelas y deja tus brazos colgando flojos como si fueras un muñeco de gelatina o de trapo.
+              </div>
+              <div class="step-mini-item">
+                <strong>3. Siente el alivio.</strong> ¿Ves cómo los brazos pesan menos y la rabia se escapa por los dedos?
+              </div>
+            </div>
+            <button id="lemonTimerBtn" class="action-btn">Hacer el ejercicio con temporizador (¡Exprime el limón!) ⏱️</button>
+            <div id="lemonTimerDisplay" class="timer-display hidden"></div>
+          </div>
+
+          <!-- Ejercicio 2: El Soplador de Burbujas de Lava -->
+          <div class="subcard exercise-box">
+            <div class="subcard-header">
+              <span class="exercise-icon">🌬️🫧</span>
+              <h4>2. La Respiración del Dragón a la Brisa</h4>
+            </div>
+            <p>
+              Primero soltamos el fuego como un dragón, y luego soplamos suavemente como pompas de jabón que no queremos que se rompan.
+            </p>
+
+            <div class="interactive-bubble-blower">
+              <div class="bubble-area" id="bubbleArea">
+                <div class="central-bubble" id="centralBreathBubble">Respira aquí</div>
+              </div>
+              <div class="bubble-instructions" id="bubbleInstruction">Toca el botón para iniciar la respiración guiada</div>
+              <div class="btn-group">
+                <button id="startBreathBubbleBtn" class="primary-btn">Iniciar Respiración de la Calma 🌬️</button>
+                <button id="stopBreathBubbleBtn" class="secondary-btn hidden">Detener</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= SECCIÓN 4: MIS SUPERPODERES Y LOGROS ================= -->
+      <section id="isla-superpoderes" class="content-section">
+        <div class="card super-card">
+          <div class="card-badge">🌟 Mis Fortalezas</div>
+          <h2>El Muro de los Superpoderes</h2>
+          <p class="section-intro">
+            A veces se nos olvida lo increíbles que somos. Selecciona los superpoderes que has usado hoy o que tienes dentro de ti:
+          </p>
+
+          <div class="superpowers-grid" id="superpowersGrid">
+            <div class="power-card" data-power="valiente">
+              <span class="power-icon">🦁</span>
+              <h4>Valentía</h4>
+              <p>Aunque tuve miedo o rabia, respiré y salí adelante.</p>
+              <button class="power-toggle-btn">Lo tengo ✨</button>
+            </div>
+            <div class="power-card" data-power="amor">
+              <span class="power-icon">💖</span>
+              <h4>Gran Corazón</h4>
+              <p>Sé dar abrazos cálidos y quiero mucho a mamá.</p>
+              <button class="power-toggle-btn">Lo tengo ✨</button>
+            </div>
+            <div class="power-card" data-power="curioso">
+              <span class="power-icon">🔍</span>
+              <h4>Súper Creativo</h4>
+              <p>Me encanta inventar historias, dibujar y descubrir.</p>
+              <button class="power-toggle-btn">Lo tengo ✨</button>
+            </div>
+            <div class="power-card" data-power="reparador">
+              <span class="power-icon">🌱</span>
+              <h4>Reparador Mágico</h4>
+              <p>Cuando me equivoco, puedo decir "lo siento" y empezar de nuevo.</p>
+              <button class="power-toggle-btn">Lo tengo ✨</button>
+            </div>
+            <div class="power-card" data-power="fuerza">
+              <span class="power-icon">⚡</span>
+              <h4>Fuerza Noble</h4>
+              <p>Uso mi fuerza para proteger, jugar y construir cosas chulas.</p>
+              <button class="power-toggle-btn">Lo tengo ✨</button>
+            </div>
+            <div class="power-card" data-power="calma">
+              <span class="power-icon">🧘</span>
+              <h4>Maestro de la Paz</h4>
+              <p>Hoy aprendí a escuchar a mi cuerpo y buscar mi calma.</p>
+              <button class="power-toggle-btn">Lo tengo ✨</button>
+            </div>
+          </div>
+
+          <div class="add-custom-power">
+            <input type="text" id="customPowerInput" placeholder="Inventa tu propio superpoder de hoy...">
+            <button id="addCustomPowerBtn" class="action-btn">Añadir Superpoder 🌟</button>
+          </div>
+          <div id="customPowerList" class="custom-power-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================= MODAL: RINCÓN SOS PARA MAMÁ ================= -->
+    <div id="mamaSosModal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-icon">🛡️💖</span>
+            <h3>Rincón de Co-Regulación para Mamá</h3>
+          </div>
+          <button id="closeMamaSosBtn" class="close-modal-btn">✖</button>
+        </div>
+        <div class="modal-body">
+          <div class="alert-box mama-reminder">
+            <strong>Recordatorio de oro:</strong><br>
+            La rabia y las faltas de respeto no son un ataque personal contra ti, sino la alarma de un sistema nervioso que se sintió vulnerable y aterrado a los 2,5 años. Tú eres su puerto seguro. No entres en la lucha de poder.
+          </div>
+
+          <div class="guide-accordion">
+            <div class="accordion-item">
+              <h4 class="accordion-header">🚨 Qué hacer en pleno estallido o falta de respeto</h4>
+              <div class="accordion-content">
+                <ol>
+                  <li><strong>Baja tu propio tono de voz y postura:</strong> Si tú subes la voz, su amígdala interpreta que la agresión vuelve. Tu calma es su único regulador externo.</li>
+                  <li><strong>Pon el límite firme pero con amor (Separar conducta de identidad):</strong>
+                    <div class="quote-sample">
+                      <em>"Entiendo que estés furioso porque no podemos hacer eso ahora. Tienes derecho a estar enfadado, pero <strong>no voy a permitir que me hables con faltas de respeto</strong>. Te quiero demasiado para dejar que me trates mal. Mi trabajo es cuidarte. Cuando el volcán se enfríe, lo hablamos."</em>
+                    </div>
+                  </li>
+                  <li><strong>No intentes razonar ni dar sermones ahora:</strong> Su cerebro pensante está "desconectado". Espera a que baje la adrenalina (suele tardar 20-30 minutos).</li>
+                  <li><strong>Ofrece presencia sin invadir:</strong> <em>"Estoy aquí a tu lado cuando quieras un abrazo o respirar juntos."</em></li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h4 class="accordion-header">🌱 Qué hacer DESPUÉS (Cuando volvió la calma)</h4>
+              <div class="accordion-content">
+                <ul>
+                  <li><strong>Reparar el vínculo:</strong> Un abrazo cálido. <em>"Ya pasó la tormenta. Te sigo queriendo igual que siempre."</em></li>
+                  <li><strong>Enseñar la alternativa:</strong> <em>"La próxima vez que sientas tanta furia por dentro, puedes decirme: 'Mamá, tengo muchísima rabia', o apretar los limones mágicos, pero no decir palabras feas."</em></li>
+                  <li><strong>Cuidado mutuo:</strong> Felicítate a ti misma por mantenerte firme y amorosa. Estás rompiendo un ciclo de dolor y enseñándole a sentirse a salvo.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <h4 class="accordion-header">📱 Cómo instalar esta App en tu móvil o tablet (100% Gratis)</h4>
+              <div class="accordion-content">
+                <p>Esta aplicación no requiere ningún pago ni servidor activo:</p>
+                <ul>
+                  <li><strong>En Android / Chrome:</strong> Toca en los tres puntos de arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a la pantalla de inicio"</strong>. Funcionará como una app nativa, a pantalla completa y sin internet.</li>
+                  <li><strong>En iPhone / iPad (Safari):</strong> Toca en el botón de compartir (cuadrado con flecha hacia arriba) y selecciona <strong>"Añadir a pantalla de inicio"</strong>.</li>
+                  <li><strong>Subir a Netlify Drop:</strong> Solo tienes que arrastrar la carpeta o el archivo `.zip` en <a href="https://app.netlify.com/drop" target="_blank" style="color:#72efdd; text-decoration:underline;">app.netlify.com/drop</a> y tendrás tu dirección web gratuita disponible 24 horas al día, 365 días al año, sin necesidad de encender el ordenador.</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de pie de página cálida -->
+    <footer class="app-footer">
+      <p>Hecho con amor infinito para acompañaros cada noche en vuestro camino de calma y alegría. 🏮✨</p>
+    </footer>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Registro y auto-actualización silenciosa de la aplicación
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then((reg) => {
+            // Comprobar si hay una versión nueva en cada inicio
+            reg.update();
+
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  console.log('Nueva versión disponible. Actualizando automáticamente...');
+                  // Recarga suave para aplicar cambios
+                  window.location.reload();
+                }
+              });
+            });
+          })
+          .catch((err) => console.log('Info SW:', err));
+      });
+    }
+  </script>
+</body>
+</html>

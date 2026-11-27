@@ -1,0 +1,24 @@
+{
+  "name": "El Faro de la Calma",
+  "short_name": "El Faro",
+  "description": "Espacio de reflexión nocturna, regulación de emociones y autoestima para niños y familias",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b111e",
+  "theme_color": "#131b2e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
