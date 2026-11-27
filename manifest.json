@@ -1,7 +1,7 @@
 {
-  "name": "El Faro de la Calma",
-  "short_name": "El Faro",
-  "description": "Espacio de reflexión nocturna, regulación de emociones y autoestima para niños y familias",
+  "name": "El Far de la Calma",
+  "short_name": "El Far",
+  "description": "Espai de reflexió nocturna, regulació d'emocions i autoestima per a infants i famílies",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0b111e",

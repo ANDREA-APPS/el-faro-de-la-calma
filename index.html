@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>El Faro de la Calma - Espacio de Paz y Fortaleza</title>
-  <meta name="description" content="Espacio de reflexión nocturna, regulación emocional y autoestima para niños y familias.">
+  <title>El Far de la Calma - Espai de Pau i Fortalesa</title>
+  <meta name="description" content="Espai de reflexió nocturna, regulació emocional i autoestima per a infants i famílies.">
   <meta name="theme-color" content="#131b2e">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Fondo dinámico con cielo estrellado y faro -->
+  <!-- Fons dinàmic amb cel estrellat i far -->
   <div class="sky-background" id="skyBg">
     <div class="stars-container" id="starsContainer"></div>
     <div class="moon"></div>
@@ -33,226 +33,240 @@
           <div class="light-beam-glow"></div>
         </div>
         <div>
-          <h1 class="app-title">El Faro de la Calma</h1>
-          <p class="app-subtitle">Nuestra Isla de Paz y Amor</p>
+          <h1 class="app-title">El Far de la Calma</h1>
+          <p class="app-subtitle">La nostra Illa de Pau i Amor</p>
         </div>
       </div>
       <div class="header-right">
-        <!-- Control de Música / Sonido Ambiental -->
-        <button id="ambientSoundBtn" class="pill-btn music-btn" title="Música relajante">
+        <!-- Control de Música / So Ambiental -->
+        <button id="ambientSoundBtn" class="pill-btn music-btn" title="Música relaxant">
           <span class="btn-icon" id="musicIcon">🎵</span>
           <span class="btn-text" id="musicLabel">Música</span>
         </button>
-        <!-- Rincón SOS Mamá -->
-        <button id="openMamaSosBtn" class="pill-btn sos-btn" title="Rincón SOS para Mamá">
+        <!-- Racó SOS Mare -->
+        <button id="openMamaSosBtn" class="pill-btn sos-btn" title="Racó SOS per a la Mare">
           <span class="btn-icon">🛡️</span>
-          <span class="btn-text">Mamá SOS</span>
+          <span class="btn-text">Mare SOS</span>
         </button>
       </div>
     </header>
 
-    <!-- Reproductor flotante de audio ambiente / música relajante -->
+    <!-- Reproductor flotant d'àudio ambient / música relaxant -->
     <div id="audioBar" class="audio-bar hidden">
       <div class="audio-info">
         <span class="music-note">✨</span>
-        <span id="currentTrackName">Olas del Mar & Brisa de Paz</span>
+        <span id="currentTrackName">Capseta de Música de les Fades 🧚</span>
       </div>
       <div class="audio-controls">
-        <button id="togglePlayBtn" class="sound-control-btn" title="Pausar / Reproducir">⏸️</button>
-        <button id="nextSoundtrackBtn" class="sound-control-btn" title="Cambiar melodía">🔀</button>
+        <button id="togglePlayBtn" class="sound-control-btn" title="Pausar / Reproduir">⏸️</button>
+        <button id="nextSoundtrackBtn" class="sound-control-btn" title="Canviar melodia">🔀</button>
         <div class="volume-slider-wrap">
           <span class="vol-icon">🔉</span>
-          <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.7">
+          <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.55">
         </div>
       </div>
     </div>
 
-    <!-- Navegación principal en pestañas / islas -->
+    <!-- Navegació principal per illes -->
     <nav class="islands-nav">
       <button class="nav-tab active" data-target="isla-noche">
         <span class="tab-emoji">🌙</span>
-        <span class="tab-title">Viaje Nocturno</span>
-        <span class="tab-desc">Meditación y Paz</span>
+        <span class="tab-title">Viatge Nocturn</span>
+        <span class="tab-desc">Pau i descans</span>
       </button>
       <button class="nav-tab" data-target="isla-autoestima">
         <span class="tab-emoji">💎</span>
-        <span class="tab-title">Mi Faro Interior</span>
-        <span class="tab-desc">Descubre tu valor</span>
+        <span class="tab-title">El meu Far</span>
+        <span class="tab-desc">El teu gran valor</span>
       </button>
       <button class="nav-tab" data-target="isla-todavia">
         <span class="tab-emoji">🌱</span>
-        <span class="tab-title">El "Todavía"</span>
-        <span class="tab-desc">Mente de gigante</span>
+        <span class="tab-title">L'ENCARA</span>
+        <span class="tab-desc">Ment de gegant</span>
       </button>
       <button class="nav-tab" data-target="isla-equipo">
         <span class="tab-emoji">🤝</span>
-        <span class="tab-title">Capitán Sabio</span>
-        <span class="tab-desc">Equipo y Respeto</span>
+        <span class="tab-title">Capità Savi</span>
+        <span class="tab-desc">Equip i Respecte</span>
       </button>
       <button class="nav-tab" data-target="isla-emociones">
         <span class="tab-emoji">🎨</span>
-        <span class="tab-title">Mis Emociones</span>
-        <span class="tab-desc">Brújula mágica</span>
+        <span class="tab-title">Emocions</span>
+        <span class="tab-desc">Brúixola màgica</span>
       </button>
       <button class="nav-tab" data-target="isla-volcan">
         <span class="tab-emoji">🌋</span>
-        <span class="tab-title">Domador de Rabia</span>
-        <span class="tab-desc">Enfriar el volcán</span>
+        <span class="tab-title">Domador de Ràbia</span>
+        <span class="tab-desc">Refredar el volcà</span>
       </button>
       <button class="nav-tab" data-target="isla-superpoderes">
         <span class="tab-emoji">🌟</span>
-        <span class="tab-title">Mis Estrellas</span>
-        <span class="tab-desc">Mis logros de hoy</span>
+        <span class="tab-title">Superpoders</span>
+        <span class="tab-desc">Els meus èxits</span>
       </button>
     </nav>
 
-    <!-- CONTENEDOR DE SECCIONES -->
+    <!-- CONTENIDOR DE SECCIONS -->
     <main class="main-content">
 
-      <!-- ================= SECCIÓN 1: VIAJE NOCTURNO (RITUAL DE SUEÑO & MEDITACIÓN) ================= -->
+      <!-- ================= SECCIÓ 1: VIATGE NOCTURN (RITUAL DE SON & MEDITACIÓ) ================= -->
       <section id="isla-noche" class="content-section active">
         <div class="card hero-card">
-          <div class="card-badge">🌙 Momento de Conexión de Cada Noche</div>
-          <h2>El Viaje en la Barca de las Estrellas</h2>
+          <div class="card-badge">🌙 Moment de Connexió de Cada Nit</div>
+          <h2>El Viatge en la Barca de les Estrelles</h2>
           <p class="section-intro">
-            Este es nuestro momento sagrado del día. Nos tumbamos juntos, dejamos que la música nos acaricie y navegamos hacia un sueño seguro y feliz.
+            Aquest és el nostre moment sagrat del dia. Ens estirem ben apropets, deixem que la música suau ens bressoli i naveguem cap a un son dolç, segur i feliç.
           </p>
 
-          <!-- Pasos guiados interactivos para la noche -->
+          <!-- Passos guiats interactius per a la nit -->
           <div class="night-stepper" id="nightStepper">
             <div class="steps-progress">
-              <div class="step-indicator active" data-step="1">1. Acurrucarse</div>
-              <div class="step-indicator" data-step="2">2. El Cofre Dorado</div>
-              <div class="step-indicator" data-step="3">3. El Escudo de Luz</div>
-              <div class="step-indicator" data-step="4">4. Palabras Mágicas</div>
+              <div class="step-indicator active" data-step="1">1. Arraulir-se</div>
+              <div class="step-indicator" data-step="2">2. El Cofre Daurat</div>
+              <div class="step-indicator" data-step="3">3. L'Escut de Llum</div>
+              <div class="step-indicator" data-step="4">4. Paraules Màgiques</div>
             </div>
 
-            <!-- Paso 1 -->
+            <!-- Pas 1 -->
             <div class="step-content active" id="nightStep1">
               <div class="step-visual">
                 <div class="floating-bubble">🤗</div>
               </div>
-              <h3 class="step-title">Paso 1: Abrazo de Seguridad</h3>
+              <h3 class="step-title">Pas 1: Abraçada de Seguretat</h3>
               <p class="step-description">
-                Acurrucaos muy juntitos. Pon tu cabecita en el hombro o pecho de mamá y siente cómo su corazón late con calma.
+                Arraulir-vos ben apropets. Posa el teu capet a l'espatlla o al pit de la mare i sent com el seu cor batega amb calma i amor.
               </p>
               <div class="guidance-box">
                 <p class="guided-phrase">
-                  <strong>Mamá dice con voz suave:</strong><br>
-                  <em>"Aquí estás a salvo, mi amor. El día ya terminó, nada malo puede pasar. Yo estoy contigo y te cuido siempre."</em>
+                  <strong>La mare diu amb veu suau i càlida:</strong><br>
+                  <em>"Aquí estàs segur, amor meu. El dia ja s'ha acabat, res dolent pot passar. Jo estic amb tu i et cuido i t'estimo sempre."</em>
                 </p>
               </div>
-              <button class="primary-btn next-step-btn" data-next="2">Estamos listos, vamos al paso 2 ✨</button>
+              <button class="primary-btn next-step-btn" data-next="2">Ja estem a punt, anem al pas 2 ✨</button>
             </div>
 
-            <!-- Paso 2 -->
+            <!-- Pas 2 -->
             <div class="step-content" id="nightStep2">
               <div class="step-visual">
                 <div class="floating-bubble">✨🎁✨</div>
               </div>
-              <h3 class="step-title">Paso 2: El Cofre de los 3 Regalos</h3>
+              <h3 class="step-title">Pas 2: El Cofre dels 3 Regals</h3>
               <p class="step-description">
-                Vamos a meter 3 cosas bonitas que nos hayan gustado del día en nuestro cofre mágico para dormir con una sonrisa.
+                Fiquem 3 coses boniques que hagin passat avui dins del nostre cofre màgic per adormir-nos amb un gran somriure.
               </p>
               
               <div class="chest-container">
                 <div class="gift-row">
                   <span class="gift-num">1</span>
-                  <input type="text" id="giftInput1" class="gift-input" placeholder="Mamá dice algo bonito de ti hoy...">
+                  <input type="text" id="giftInput1" class="gift-input" placeholder="La mare diu una cosa bonica de tu avui...">
                 </div>
                 <div class="gift-row">
                   <span class="gift-num">2</span>
-                  <input type="text" id="giftInput2" class="gift-input" placeholder="Tú dices algo bonito que te haya gustado...">
+                  <input type="text" id="giftInput2" class="gift-input" placeholder="Tu dius una cosa bonica que t'hagi agradat...">
                 </div>
                 <div class="gift-row">
                   <span class="gift-num">3</span>
-                  <input type="text" id="giftInput3" class="gift-input" placeholder="Algo divertido que hayamos hecho juntos...">
+                  <input type="text" id="giftInput3" class="gift-input" placeholder="Una cosa en què hàgim estat un gran equip junts...">
                 </div>
-                <button id="saveGiftsBtn" class="action-btn">Guardar en el Cofre Dorado 💛</button>
-                <div id="chestFeedback" class="chest-feedback hidden">¡Guardado con amor! Vuestras sonrisas brillan en el cielo.</div>
+                <button id="saveGiftsBtn" class="action-btn">Guardar al Cofre Daurat 💛</button>
+                <div id="chestFeedback" class="chest-feedback hidden">Guardat amb amor! Els vostres somriures brillen al cel.</div>
               </div>
 
               <div class="btn-group">
-                <button class="secondary-btn prev-step-btn" data-prev="1">Volver</button>
-                <button class="primary-btn next-step-btn" data-next="3">Siguiente paso ✨</button>
+                <button class="secondary-btn prev-step-btn" data-prev="1">Enrere</button>
+                <button class="primary-btn next-step-btn" data-next="3">Pas següent ✨</button>
               </div>
             </div>
 
-            <!-- Paso 3 -->
+            <!-- Pas 3 -->
             <div class="step-content" id="nightStep3">
               <div class="step-visual">
                 <div class="shield-aura" id="shieldAnimation">
                   <span class="shield-core">🛡️💛</span>
                 </div>
               </div>
-              <h3 class="step-title">Paso 3: La Cúpula de Luz Dorada</h3>
+              <h3 class="step-title">Pas 3: La Cúpula de Llum Daurada</h3>
               <p class="step-description">
-                Cierra suavemente los ojos y escucha la música.
+                Podeu tancar els ulls i deixar-vos guiar per la veu suau i la música.
               </p>
+
+              <!-- Botó per escoltar la meditació per veu -->
+              <div class="voice-guide-wrap">
+                <button id="playVoiceMeditationBtn" class="voice-guide-btn">
+                  <span class="voice-icon">🎙️✨</span>
+                  <span id="voiceGuideBtnText">Escolta la Veu de la Meditació (Tanca els ulls)</span>
+                </button>
+                <div id="voiceSpeakingIndicator" class="voice-indicator hidden">
+                  <span class="voice-wave-anim"></span>
+                  <span>La veu us guia suaument... Tanqueu els ullets i descanseu 😴</span>
+                  <button id="stopVoiceBtn" class="stop-voice-pill">Aturar veu ⏸️</button>
+                </div>
+              </div>
+
               <div class="guided-meditation-text">
                 <p>
-                  <em>"Imagina una burbuja dorada, calentita y brillante que rodea nuestra cama. Es una cúpula mágica e irrompible. Nada del pasado, ni ningún miedo, ni ninguna rabia puede entrar en ella."</em>
+                  <em>"Imagina una bombolla daurada, calenteta i brillant que envolta el nostre llit. És una cúpula màgica i irrompible. Res del passat, cap por ni cap ràbia hi pot entrar."</em>
                 </p>
                 <p>
-                  <em>"Dentro solo estamos tú y yo, envueltos en un abrazo de luz. Siente tus pies relajados... tus piernas sueltas como plumas... tus hombros descansados... Tu cuerpo está seguro y en paz."</em>
+                  <em>"A dins només estem tu i jo, embolicats en una abraçada de llum. Sent els teus peus relaxats... les teves cames lleugeres com plomes... les teves espatlles descansades... El teu cos està completament segur i en pau."</em>
                 </p>
               </div>
 
               <div class="breathing-circle-widget">
-                <div class="breath-text" id="nightBreathText">Toma aire suavemente...</div>
+                <div class="breath-text" id="nightBreathText">Agafa aire suaument...</div>
                 <div class="breath-circle" id="nightBreathCircle"></div>
               </div>
 
               <div class="btn-group">
-                <button class="secondary-btn prev-step-btn" data-prev="2">Volver</button>
-                <button class="primary-btn next-step-btn" data-next="4">Último paso: Palabras Mágicas 🌟</button>
+                <button class="secondary-btn prev-step-btn" data-prev="2">Enrere</button>
+                <button class="primary-btn next-step-btn" data-next="4">Últim pas: Paraules Màgiques 🌟</button>
               </div>
             </div>
 
-            <!-- Paso 4 -->
+            <!-- Pas 4 -->
             <div class="step-content" id="nightStep4">
               <div class="step-visual">
                 <div class="stars-cascade">🌟💫⭐</div>
               </div>
-              <h3 class="step-title">Paso 4: Palabras Mágicas de Fortaleza</h3>
+              <h3 class="step-title">Pas 4: Paraules Màgiques de Fortalesa</h3>
               <p class="step-description">
-                Repetid juntos estas palabras antes de cerrar los ojitos para dormir:
+                Repetiu junts aquestes paraules màgiques abans de tancar els ullets per dormir:
               </p>
               
               <div class="mantras-list">
                 <div class="mantra-card" onclick="this.classList.toggle('highlight')">
                   <span class="mantra-icon">💖</span>
-                  <p><strong>"Estoy a salvo con mamá. Mamá me protege siempre."</strong></p>
+                  <p><strong>"Estic completament segur amb la mare. La mare em protegeix sempre."</strong></p>
                 </div>
                 <div class="mantra-card" onclick="this.classList.toggle('highlight')">
                   <span class="mantra-icon">🌈</span>
-                  <p><strong>"Soy un niño bueno, valioso y muy especial."</strong></p>
+                  <p><strong>"Sóc un nen bo, valent, valuós i molt especial."</strong></p>
                 </div>
                 <div class="mantra-card" onclick="this.classList.toggle('highlight')">
                   <span class="mantra-icon">🕊️</span>
-                  <p><strong>"Mi rabia se va con las olas del mar y mi calma se queda conmigo."</strong></p>
+                  <p><strong>"La meva ràbia marxa amb les onades del mar i la meva calma es queda amb mi."</strong></p>
                 </div>
                 <div class="mantra-card" onclick="this.classList.toggle('highlight')">
                   <span class="mantra-icon">⭐</span>
-                  <p><strong>"Mamá me ama con todo su corazón, hoy, mañana y siempre."</strong></p>
+                  <p><strong>"La mare m'estima amb tot el seu cor, avui, demà i sempre."</strong></p>
                 </div>
                 <div class="mantra-card" onclick="this.classList.toggle('highlight')">
                   <span class="mantra-icon">🌱</span>
-                  <p><strong>"Si algo no me sale hoy, uso la palabra mágica: ¡TODAVÍA! Mi cerebro es elástico y aprende."</strong></p>
+                  <p><strong>"Si avui alguna cosa no m'ha sortit bé, faig servir la paraula màgica: ¡ENCARA! El meu cervell és elàstic i aprèn."</strong></p>
                 </div>
                 <div class="mantra-card" onclick="this.classList.toggle('highlight')">
                   <span class="mantra-icon">🤝</span>
-                  <p><strong>"Soy un líder noble: respeto a mamá, juego en equipo y sé ganar y perder con una sonrisa."</strong></p>
+                  <p><strong>"Sóc un líder noble: respecto la mare, jugo en equip i sé guanyar i perdre amb un somriure."</strong></p>
                 </div>
               </div>
 
               <div class="sleep-wishes">
-                <p class="sweet-dreams-text">Que tengas los sueños más bonitos y dulces del mundo. Buenas noches, mi valiente. 😴🌙</p>
+                <p class="sweet-dreams-text">Que tinguis els somnis més bonics i dolços del món. Bona nit, el meu valent. 😴🌙</p>
               </div>
 
               <div class="btn-group">
-                <button class="secondary-btn prev-step-btn" data-prev="3">Volver</button>
-                <button class="primary-btn finish-night-btn" id="finishNightBtn">Completar Viaje Nocturno y Dejar Sonar la Música 🎶</button>
+                <button class="secondary-btn prev-step-btn" data-prev="3">Enrere</button>
+                <button class="primary-btn finish-night-btn" id="finishNightBtn">Completar Viatge Nocturn i Deixar Sonar la Música 🎶</button>
               </div>
             </div>
 
@@ -260,482 +274,473 @@
         </div>
       </section>
 
-      <!-- ================= SECCIÓN 2: AUTOESTIMA & EL ESPEJO MÁGICO ================= -->
+      <!-- ================= SECCIÓ 2: AUTOESTIMA & EL MIRALL AMIC ================= -->
       <section id="isla-autoestima" class="content-section">
-        <!-- Explicación de la Autoestima a los 6 años -->
         <div class="card intro-autoestima-card">
-          <div class="card-badge">💎 ¿Qué es la Autoestima?</div>
-          <h2>La Luz de tu Faro Interior</h2>
+          <div class="card-badge">💎 Què és l'Autoestima?</div>
+          <h2>La Llum del teu Far Interior</h2>
           <div class="story-box">
             <p class="story-paragraph">
-              Imagina que dentro de tu pecho tienes un <strong>faro mágico</strong>. 🏮
+              Imagina que dins del teu pit tens un <strong>far màgic</strong>. 🏮
             </p>
             <p class="story-paragraph">
-              Ese faro tiene una luz brillante que se llama <strong>AUTOESTIMA</strong>. ¿Y sabes qué significa? Significa saber que <strong>eres una persona única, maravillosa y valiosa</strong> en el mundo entero.
+              Aquest far té una llum brillant que es diu <strong>AUTOESTIMA</strong>. I saps què vol dir? Vol dir saber que <strong>ets una persona única, meravellosa i valuosa</strong> a tot el món.
             </p>
             <div class="highlight-quote">
               <p>
-                ✨ <strong>Recuerda siempre esto:</strong><br>
-                Tu luz no se apaga cuando algo no te sale bien.<br>
-                Tu luz no se apaga cuando te enfadas o lloras.<br>
-                Tu luz brilla siempre porque eres tú, y mamá te ama incondicionalmente.
+                ✨ <strong>Recorda sempre això:</strong><br>
+                La teva llum no s'apaga quan una cosa no et surt bé.<br>
+                La teva llum no s'apaga quan t'enfades o plores.<br>
+                La teva llum brilla sempre perquè ets tu, i la mare t'estima incondicionalment.
               </p>
             </div>
             <div class="center-content">
-              <button id="igniteBeaconBtn" class="special-btn">¡Pulsa para Encender tu Faro Interior! 💡</button>
+              <button id="igniteBeaconBtn" class="special-btn">Prem per Encendre el teu Far Interior! 💡</button>
             </div>
             <div id="beaconGlowStatus" class="beacon-glow-status hidden">
-              ¡Tu faro está brillando al máximo! Eres un niño fuerte, capaz y muy querido. 🌟
+              El teu far està brillant al màxim! Ets un nen fort, capaç i molt estimat. 🌟
             </div>
           </div>
         </div>
 
-        <!-- El Espejo Amigo: Preguntas Interactivas adaptadas -->
+        <!-- El Mirall Amic: Preguntes interactives -->
         <div class="card quiz-card">
-          <div class="card-badge">🪞 El Espejo Amigo</div>
-          <h2>¿Cómo se siente tu luz hoy?</h2>
+          <div class="card-badge">🪞 El Mirall Amic</div>
+          <h2>Com se sent la teva llum avui?</h2>
           <p class="section-intro">
-            Responde a estas preguntas fáciles con mamá. ¡Aquí no hay respuestas malas, todo lo que sientes está bien!
+            Respon a aquestes preguntes fàcils amb la mare. Aquí no hi ha respostes dolentes, tot el que sents està bé!
           </p>
 
-          <div id="selfEsteemQuizContainer">
-            <!-- La pregunta se inyecta dinámicamente con app.js -->
-          </div>
+          <div id="selfEsteemQuizContainer"></div>
 
-          <!-- Resultado / Diploma de Refuerzo Positivo -->
+          <!-- Resultat / Diploma de Reforç Positiu -->
           <div id="quizResultBox" class="quiz-result-box hidden">
             <div class="trophy-emoji">🏆🌟</div>
-            <h3 id="resultTitle">¡Eres un Gran Explorador Valiente!</h3>
+            <h3 id="resultTitle">Ets un Gran Explorador Valent!</h3>
             <p id="resultMessage" class="result-body"></p>
             <div class="affirmation-badge">
-              <span>"Creo en mí mismo y cada día aprendo algo nuevo"</span>
+              <span>"Crec en mi mateix i cada dia aprenc una cosa nova"</span>
             </div>
-            <button id="restartQuizBtn" class="action-btn">Volver a jugar con las preguntas 🔄</button>
+            <button id="restartQuizBtn" class="action-btn">Tornar a jugar amb les preguntes 🔄</button>
           </div>
         </div>
       </section>
 
-      <!-- ================= SECCIÓN NUEVA: EL PODER DEL TODAVÍA (MENTALIDAD DE CRECIMIENTO) ================= -->
+      <!-- ================= SECCIÓ 3: EL PODER DE L'ENCARA (MENTALITAT DE CREIXEMENT) ================= -->
       <section id="isla-todavia" class="content-section">
-        <!-- El Secreto del Cerebro Elástico -->
         <div class="card growth-card">
-          <div class="card-badge">🧠🌱 Mentalidad de Crecimiento</div>
-          <h2>El Secreto de tu Cerebro Elástico</h2>
+          <div class="card-badge">🧠🌱 Mentalitat de Creixement</div>
+          <h2>El Secret del teu Cervell Elàstic</h2>
           <div class="story-box">
             <p class="story-paragraph">
-              ¿Sabías que tu cerebro <strong>no es una piedra quieta</strong>? ¡Es como un supermúsculo de plastilina mágica! 🦸‍♂️
+              Saps que el teu cervell <strong>no és una pedra quieta</strong>? És com un supermúscul de plastilina màgica! 🦸‍♂️
             </p>
             <p class="story-paragraph">
-              Cuando algo es difícil o te equivocas, tu cerebro no está fallando: <strong>¡está haciendo flexiones y creando nuevos puentes de luz mágicos!</strong>
+              Quan una cosa és difícil o t'equivoques, el teu cervell no està fallant: <strong>està fent flexions i creant nous camins de llum màgics!</strong>
             </p>
             <div class="highlight-quote growth-quote">
               <p>
-                🪄 <strong>La Palabra Mágica más poderosa del universo:</strong><br>
-                Nunca digas: <em>"No sé"</em>. Di: <strong>"No sé... ¡TODAVÍA!"</strong><br>
-                Nunca digas: <em>"No puedo"</em>. Di: <strong>"No puedo... ¡TODAVÍA!"</strong><br>
-                Nunca digas: <em>"No me sale"</em>. Di: <strong>"Estoy aprendiendo... ¡Y CADA DÍA SOY MÁS FUERTE!"</strong>
+                🪄 <strong>La Paraula Màgica més poderosa de l'univers:</strong><br>
+                Mai diguis: <em>"No ho sé"</em>. Digues: <strong>"No ho sé... ¡ENCARA!"</strong><br>
+                Mai diguis: <em>"No puc"</em>. Digues: <strong>"No puc... ¡ENCARA!"</strong><br>
+                Mai diguis: <em>"No em surt"</em>. Digues: <strong>"Estic aprenent... ¡I CADA DIA SÓC MÉS FORT!"</strong>
               </p>
             </div>
           </div>
         </div>
 
-        <!-- El Transformador Mágico de Pensamientos -->
+        <!-- El Transformador Màgic de Pensaments -->
         <div class="card transformer-card">
-          <div class="card-badge">🪄 El Transformador de Pensamientos</div>
-          <h2>Toca la Varita del "TODAVÍA"</h2>
+          <div class="card-badge">🪄 El Transformador de Pensaments</div>
+          <h2>Toca la Vareta de l' "ENCARA"</h2>
           <p class="section-intro">
-            Cuando te sientas bloqueado por un "no puedo", toca la varita mágica para ver cómo se transforma en una frase de supercampeón:
+            Quan et sentis bloquejat per un "no puc", toca la vareta màgica per veure com es transforma en una frase de supercampió:
           </p>
 
           <div class="transformer-list" id="transformerList">
-            <!-- Caso 1 -->
+            <!-- Cas 1 -->
             <div class="thought-item" data-transformed="false">
               <div class="thought-before">
                 <span class="thought-emoji">🔒☁️</span>
-                <p class="thought-text">"¡No sé hacer esto!"</p>
+                <p class="thought-text">"No sé fer això!"</p>
               </div>
-              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+              <button class="transform-btn" title="Aplicar el Poder de l'Encara">
                 <span class="wand-icon">🪄</span>
-                <span>¡Usar el Poder del Todavía!</span>
+                <span>¡Fer servir el Poder de l'Encara!</span>
               </button>
               <div class="thought-after hidden">
                 <span class="thought-emoji">🌟🌱</span>
-                <p class="thought-after-text">"¡No lo sé... <strong>TODAVÍA</strong>! Pero si practico un poquito cada día, ¡mi cerebro aprenderá!"</p>
+                <p class="thought-after-text">"No ho sé... <strong>¡ENCARA!</strong> Però si practico una miqueta cada dia, el meu cervell n'aprendrà!"</p>
               </div>
             </div>
 
-            <!-- Caso 2 -->
+            <!-- Cas 2 -->
             <div class="thought-item" data-transformed="false">
               <div class="thought-before">
                 <span class="thought-emoji">🔒☁️</span>
-                <p class="thought-text">"¡Me ha salido mal, qué rabia!"</p>
+                <p class="thought-text">"M'ha sortit malament, quina ràbia!"</p>
               </div>
-              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+              <button class="transform-btn" title="Aplicar el Poder de l'Encara">
                 <span class="wand-icon">🪄</span>
-                <span>¡Usar el Poder del Todavía!</span>
+                <span>¡Fer servir el Poder de l'Encara!</span>
               </button>
               <div class="thought-after hidden">
                 <span class="thought-emoji">🌟🌱</span>
-                <p class="thought-after-text">"¡Los errores son mis maestros! Cada fallo me enseña el camino para hacerlo mejor."</p>
+                <p class="thought-after-text">"Els errors són els meus mestres! Cada fallada m'ensenya el camí per fer-ho millor."</p>
               </div>
             </div>
 
-            <!-- Caso 3 -->
+            <!-- Cas 3 -->
             <div class="thought-item" data-transformed="false">
               <div class="thought-before">
                 <span class="thought-emoji">🔒☁️</span>
-                <p class="thought-text">"¡Es demasiado difícil, no puedo!"</p>
+                <p class="thought-text">"És massa difícil, no puc!"</p>
               </div>
-              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+              <button class="transform-btn" title="Aplicar el Poder de l'Encara">
                 <span class="wand-icon">🪄</span>
-                <span>¡Usar el Poder del Todavía!</span>
+                <span>¡Fer servir el Poder de l'Encara!</span>
               </button>
               <div class="thought-after hidden">
                 <span class="thought-emoji">🌟🌱</span>
-                <p class="thought-after-text">"¡No puedo... <strong>TODAVÍA</strong>! Voy a respirar, pedir ayuda a mamá y probar de otra manera."</p>
+                <p class="thought-after-text">"No puc... <strong>¡ENCARA!</strong> Respiraré, demanaré ajuda a la mare i provaré d'una altra manera."</p>
               </div>
             </div>
 
-            <!-- Caso 4 -->
+            <!-- Cas 4 -->
             <div class="thought-item" data-transformed="false">
               <div class="thought-before">
                 <span class="thought-emoji">🔒☁️</span>
-                <p class="thought-text">"¡A otros niños les sale mejor que a mí!"</p>
+                <p class="thought-text">"Als altres nens els surt millor que a mi!"</p>
               </div>
-              <button class="transform-btn" title="Aplicar el Poder del Todavía">
+              <button class="transform-btn" title="Aplicar el Poder de l'Encara">
                 <span class="wand-icon">🪄</span>
-                <span>¡Usar el Poder del Todavía!</span>
+                <span>¡Fer servir el Poder de l'Encara!</span>
               </button>
               <div class="thought-after hidden">
                 <span class="thought-emoji">🌟🌱</span>
-                <p class="thought-after-text">"¡Cada uno viaja a su propio ritmo! Yo tengo mis propios talentos y cada día crezco más."</p>
+                <p class="thought-after-text">"Cadascú viatja al seu propi ritme! Jo tinc els meus propis talents i cada dia creixo més."</p>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Gimnasio del Cerebro: Contador de Intentos Valientes -->
+        <!-- Gimnàs del Cervell -->
         <div class="card brain-gym-card">
-          <div class="card-badge">🏋️‍♂️ Gimnasio de Neuronas</div>
-          <h2>El Medidor de Intentos Valientes</h2>
+          <div class="card-badge">🏋️‍♂️ Gimnàs de Neurones</div>
+          <h2>El Mesurador d'Intents Valents</h2>
           <p class="section-intro">
-            Cada vez que hoy hayas intentado algo difícil (aunque no haya salido a la primera), ¡tu cerebro ha hecho pesas! Pulsa el botón para sumar energía cerebral:
+            Cada vegada que avui hagis intentat una cosa difícil (encara que no hagi sortit a la primera), el teu cervell ha fet peses! Prem el botó per sumar energia:
           </p>
 
           <div class="brain-score-box">
             <div class="brain-icon-animate" id="brainIcon">🧠⚡</div>
-            <div class="brain-level-label">Nivel actual de tu cerebro:</div>
-            <h3 class="brain-level-title" id="brainLevelTitle">¡Cerebro Curioso en Entrenamiento!</h3>
+            <div class="brain-level-label">Nivell actual del teu cervell:</div>
+            <h3 class="brain-level-title" id="brainLevelTitle">Cervellet Curiós en Entrenament!</h3>
             <div class="brain-progress-bar">
               <div class="brain-progress-fill" id="brainProgressFill" style="width: 25%;"></div>
             </div>
-            <div class="brain-points-text" id="brainPointsText">1 intento valiente acumulado hoy</div>
-            <button id="addBrainPointBtn" class="action-btn brain-boost-btn">¡Hoy lo he intentado con ganas! 💥 (+1 Flexión Cerebral)</button>
+            <div class="brain-points-text" id="brainPointsText">1 intent valent acumulat avui</div>
+            <button id="addBrainPointBtn" class="action-btn brain-boost-btn">Avui ho he intentat amb ganes! 💥 (+1 Flexió Cerebral)</button>
           </div>
         </div>
       </section>
 
-      <!-- ================= SECCIÓN NUEVA: EL CAPITÁN SABIO (COOPERACIÓN, RESPETO Y LIDERAZGO NOBLE) ================= -->
+      <!-- ================= SECCIÓ 4: EL CAPITÀ SAVI (COOPERACIÓ I RESPECTE) ================= -->
       <section id="isla-equipo" class="content-section">
-        <!-- El Secreto del Gran Capitán -->
         <div class="card captain-card">
-          <div class="card-badge">🧭⚓ Liderazgo Noble</div>
-          <h2>El Secreto del Gran Capitán</h2>
+          <div class="card-badge">🧭⚓ Lideratge Noble</div>
+          <h2>El Secret del Gran Capità</h2>
           <div class="story-box">
             <p class="story-paragraph">
-              Tienes una fuerza de líder increíble. Pero, ¿sabes qué hace a los <strong>mejores capitanes del mundo</strong>? ⛵
+              Tens una força de líder increïble. Però, saps què fa els <strong>millors capitans del món</strong>? ⛵
             </p>
             <p class="story-paragraph">
-              Un capitán de verdad no manda a gritos ni intenta pisar a los demás para ser el primero. ¡Nadie puede navegar un gran barco él solo! 
-              Un gran líder <strong>cuida a su tripulación, escucha, respeta y ayuda a los demás a brillar</strong>.
+              Un capità de veritat no mana a crits ni intenta trepitjar els altres per ser el primer. Ningú pot navegar un gran vaixell tot sol! 
+              Un gran líder <strong>cuida la seva tripulació, escolta, respecta i ajuda els altres a brillar</strong>.
             </p>
             <div class="highlight-quote team-quote">
               <p>
-                🤝 <strong>La Regla de Oro de los Campeones Nobles:</strong><br>
-                ✨ <em>"Ganar es divertido, pero jugar en equipo es invencible."</em><br>
-                ✨ <em>"Saber perder y felicitar al otro te convierte en un héroe de verdad."</em><br>
-                ✨ <em>"La fuerza más grande es tratar a mamá y a mis amigos con respeto."</em>
+                🤝 <strong>La Regla d'Or dels Campions Nobles:</strong><br>
+                ✨ <em>"Guanyar és divertit, però jugar en equip és invencible."</em><br>
+                ✨ <em>"Saber perdre i felicitar l'altre et converteix en un heroi de debò."</em><br>
+                ✨ <em>"La força més gran és tractar la mare i els amics amb respecte."</em>
               </p>
             </div>
           </div>
         </div>
 
-        <!-- El Radar del Respeto: Decisiones de Capitán -->
+        <!-- El Radar del Respecte -->
         <div class="card radar-card">
-          <div class="card-badge">🎯 El Radar de Decisiones</div>
-          <h2>¿Qué hace un Gran Capitán?</h2>
+          <div class="card-badge">🎯 El Radar de Decisions</div>
+          <h2>Què fa un Gran Capità?</h2>
           <p class="section-intro">
-            Toca cada situación para descubrir la respuesta de un auténtico líder respetuoso:
+            Toca cada situació per descobrir la resposta d'un autèntic líder respectuós:
           </p>
 
           <div class="dilemmas-list">
-            <!-- Dilema 1: Cuando otro gana -->
+            <!-- Dilema 1: Quan un altre guanya -->
             <div class="dilemma-card" onclick="this.classList.toggle('revealed')">
               <div class="dilemma-header">
                 <span class="dilemma-icon">🎲🏆</span>
-                <h4>1. Estamos jugando y gana otro niño o mamá...</h4>
+                <h4>1. Estem jugant i guanya un altre nen o la mare...</h4>
               </div>
               <div class="dilemma-wrong">
-                <span>❌ La trampa del enfado:</span> "¡Hiciste trampa, no vale, me enfado y tiro las cosas!"
+                <span>❌ La trampa de l'enfadament:</span> "Has fet trampa, no val, m'enfado i llenço les coses!"
               </div>
               <div class="dilemma-right">
-                <span>👑 La respuesta del Gran Capitán:</span>
-                <p>Respiro hondo, le choco los cinco y digo: <strong>"¡Bien jugado! ¡La próxima intentaré ganar yo!"</strong>. Saber perder con una sonrisa demuestra que eres fuerte y seguro de ti mismo.</p>
+                <span>👑 La resposta del Gran Capità:</span>
+                <p>Respiro fondo, li xoco els cinc i dic: <strong>"Molt ben jugat! La propera intentaré guanyar jo!"</strong>. Saber perdre amb un somriure demostra que ets fort i segur de tu mateix.</p>
               </div>
-              <div class="tap-hint">Toca para ver el secreto del Capitán ✨</div>
+              <div class="tap-hint">Toca per veure el secret del Capità ✨</div>
             </div>
 
-            <!-- Dilema 2: Mamá y yo somos equipo -->
+            <!-- Dilema 2: La mare i jo som equip -->
             <div class="dilemma-card" onclick="this.classList.toggle('revealed')">
               <div class="dilemma-header">
                 <span class="dilemma-icon">🛡️❤️</span>
-                <h4>2. Mamá me dice que pare un juego o me pone un límite...</h4>
+                <h4>2. La mare em diu que pari un joc o em posa un límit...</h4>
               </div>
               <div class="dilemma-wrong">
-                <span>❌ La trampa de la falta de respeto:</span> "Gritarle o decirle palabras feas a mamá."
+                <span>❌ La trampa de la falta de respecte:</span> "Cridar-li o dir paraules lletges a la mare."
               </div>
               <div class="dilemma-right">
-                <span>👑 La respuesta del Gran Capitán:</span>
-                <p>Mamá no es mi rival, ¡es la capitana que más me ama del mundo! Si tengo rabia, le digo: <strong>"Mamá, estoy enfadado, pero te respeto. Necesito un abrazo o calmarme"</strong>. En nuestro equipo nunca hay insultos.</p>
+                <span>👑 La resposta del Gran Capità:</span>
+                <p>La mare no és la meva rival, és la capitana que més m'estima del món! Si tinc ràbia, li dic: <strong>"Mare, estic enfadat, però et respecto. Necessito una abraçada o calmar-me"</strong>. Al nostre equip mai hi ha insults.</p>
               </div>
-              <div class="tap-hint">Toca para ver el secreto del Capitán ✨</div>
+              <div class="tap-hint">Toca per veure el secret del Capità ✨</div>
             </div>
 
-            <!-- Dilema 3: Ayudar a los demás -->
+            <!-- Dilema 3: Ajudar els altres -->
             <div class="dilemma-card" onclick="this.classList.toggle('revealed')">
               <div class="dilemma-header">
                 <span class="dilemma-icon">🤲🌱</span>
-                <h4>3. Veo que a otro niño le cuesta hacer algo o se le cae un juguete...</h4>
+                <h4>3. Veig que a un altre nen li costa fer una cosa o li cau una joguina...</h4>
               </div>
               <div class="dilemma-wrong">
-                <span>❌ La trampa de la burla:</span> "Reírme o presumir de que yo soy mejor."
+                <span>❌ La trampa de la burla:</span> "Riure-se'n o presumir que jo sóc millor."
               </div>
               <div class="dilemma-right">
-                <span>👑 La respuesta del Gran Capitán:</span>
-                <p>Me acerco y le digo: <strong>"¿Te echo una mano?"</strong>. Los líderes valientes usan su fuerza para levantar a los demás, nunca para hacerles sentir pequeños.</p>
+                <span>👑 La resposta del Gran Capità:</span>
+                <p>M'acosto i li dic: <strong>"Et dono un cop de mà?"</strong>. Els líders valents fan servir la seva força per aixecar els altres, mai per fer-los sentir petits.</p>
               </div>
-              <div class="tap-hint">Toca para ver el secreto del Capitán ✨</div>
+              <div class="tap-hint">Toca per veure el secret del Capità ✨</div>
             </div>
           </div>
         </div>
 
-        <!-- El Pacto de la Tripulación: Mamá y Eric -->
+        <!-- El Pacte de la Tripulació -->
         <div class="card pact-card">
-          <div class="card-badge">📜 El Pacto de Honor del Equipo</div>
-          <h2>Nuestro Juramento de Respeto</h2>
+          <div class="card-badge">📜 El Pacte d'Honor de l'Equip</div>
+          <h2>El nostre Jurament de Respecte</h2>
           <p class="section-intro">
-            Mamá y tú sois el mejor equipo del mundo. Tocad juntos cada compromiso para sellar el pacto con luz dorada:
+            La mare i tu sou el millor equip del món. Toqueu junts cada compromís per segellar el pacte amb llum daurada:
           </p>
 
           <div class="pact-grid" id="pactGrid">
             <div class="pact-item" onclick="this.classList.toggle('sealed')">
               <span class="pact-emoji">🕊️</span>
-              <h4>Sin Faltas de Respeto</h4>
-              <p>Podemos enfadarnos, pero nos hablamos con cariño y respeto.</p>
-              <span class="pact-status">Toca para sellar 🤝</span>
+              <h4>Sense Faltes de Respecte</h4>
+              <p>Ens podem enfadar, però ens parlem amb estima i respecte.</p>
+              <span class="pact-status">Toca per segellar 🤝</span>
             </div>
             <div class="pact-item" onclick="this.classList.toggle('sealed')">
               <span class="pact-emoji">🤝</span>
-              <h4>Trabajo en Equipo</h4>
-              <p>Nos ayudamos en casa, colaboramos y nos escuchamos.</p>
-              <span class="pact-status">Toca para sellar 🤝</span>
+              <h4>Treball en Equip</h4>
+              <p>Ens ajudem a casa, col·laborem i ens escoltem.</p>
+              <span class="pact-status">Toca per segellar 🤝</span>
             </div>
             <div class="pact-item" onclick="this.classList.toggle('sealed')">
               <span class="pact-emoji">🏅</span>
-              <h4>Saber Ganar y Perder</h4>
-              <p>Disfruto del juego, felicito a los demás y sonrío.</p>
-              <span class="pact-status">Toca para sellar 🤝</span>
+              <h4>Saber Guanyar i Perdre</h4>
+              <p>Gaudeixo del joc, felicito els altres i somric.</p>
+              <span class="pact-status">Toca per segellar 🤝</span>
             </div>
             <div class="pact-item" onclick="this.classList.toggle('sealed')">
               <span class="pact-emoji">🛡️</span>
-              <h4>Protección y Amor</h4>
-              <p>Mamá me cuida y yo confío en su amor incondicional.</p>
-              <span class="pact-status">Toca para sellar 🤝</span>
+              <h4>Protecció i Amor</h4>
+              <p>La mare em cuida i jo confio en el seu amor incondicional.</p>
+              <span class="pact-status">Toca per segellar 🤝</span>
             </div>
           </div>
 
           <div class="center-content">
-            <button id="addTeamMedalBtn" class="action-btn">¡Hoy hemos sido un Súper Equipo Respetuoso! 🏅 (+1 Medalla)</button>
+            <button id="addTeamMedalBtn" class="action-btn">Avui hem estat un Súper Equip Respectuós! 🏅 (+1 Medalla)</button>
             <div id="teamMedalFeedback" class="chest-feedback hidden" style="margin-top: 12px;">
-              ¡Medalla de Honor añadida! Vuestro barco navega con calma y respeto mutuo. ⛵🌟
+              Medalla d'Honor aconseguida! El vostre vaixell navega amb calma i respecte mutu. ⛵🌟
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ================= SECCIÓN NUEVA: LA BRÚJULA DE LAS EMOCIONES ================= -->
+      <!-- ================= SECCIÓ 5: LA BRÚIXOLA DE LES EMOCIONS ================= -->
       <section id="isla-emociones" class="content-section">
-        <!-- El Secreto de las Emociones -->
         <div class="card emotions-intro-card">
-          <div class="card-badge">🎨 Brújula de Sentimientos</div>
-          <h2>El Mapa de tus Emociones</h2>
+          <div class="card-badge">🎨 Brúixola de Sentiments</div>
+          <h2>El Mapa de les teves Emocions</h2>
           <div class="story-box">
             <p class="story-paragraph">
-              Las emociones son como <strong>visitas mágicas</strong> que llegan a tu cuerpo. ¡Ninguna emoción es mala! 🌈
+              Les emocions són com <strong>visites màgiques</strong> que arriben al teu cos. Cap emoció és dolenta! 🌈
             </p>
             <p class="story-paragraph">
-              Cada una viene a traerte una carta importante. Tú eres la casa: puedes abrirles la puerta, escuchar lo que te dicen y dejarlas marchar sin necesidad de romper cosas ni faltar al respeto.
+              Cadascuna ve a portar-te una carta important. Tu ets la casa: pots obrir-los la porta, escoltar què et diuen i deixar-les marxar sense necessitat de trencar coses ni faltar al respecte.
             </p>
 
             <div class="highlight-quote emotions-quote">
               <p>
-                🕵️‍♂️ <strong>El Gran Secreto del Disfraz de la Rabia:</strong><br>
-                ¿Sabías que casi siempre la rabia es un <strong>disfraz</strong>?<br>
-                Por fuera parece un volcán ardiendo... pero si miras dentro de tu corazón, muchas veces en realidad es <strong>MIEDO</strong>, <strong>TRISTEZA</strong> o <strong>CANSANCIO</strong>.<br>
-                ✨ Cuando le dices a mamá: <em>"Mamá, tengo miedo"</em> o <em>"Estoy triste"</em>, ¡la rabia se apaga sola como por arte de magia!
+                🕵️‍♂️ <strong>El Gran Secret de la Disfressa de la Ràbia:</strong><br>
+                Saps que gairebé sempre la ràbia és una <strong>disfressa</strong>?<br>
+                Per fora sembla un volcà cremant... però si mires dins del teu cor, moltes vegades en realitat és <strong>POR</strong>, <strong>TRISTESA</strong> o <strong>CANSAMENT</strong>.<br>
+                ✨ Quan li dius a la mare: <em>"Mare, tinc por"</em> o <em>"Estic trist"</em>, la ràbia s'apaga sola com per art de màgia!
               </p>
             </div>
           </div>
         </div>
 
-        <!-- El Explorador de Emociones y Dónde se Sienten en el Cuerpo -->
+        <!-- L'Explorador d'Emocions -->
         <div class="card emotion-explorer-card">
-          <div class="card-badge">🧭 Toca cada Emoción para Conocerla</div>
-          <h2>¿Cómo se siente cada visita en tu cuerpo?</h2>
+          <div class="card-badge">🧭 Toca cada Emoció per Conèixer-la</div>
+          <h2>Com se sent cada visita al teu cos?</h2>
           <p class="section-intro">
-            Toca una emoción para descubrir su color, dónde se esconde en tu cuerpo y qué superpoder te ayuda a gestionarla:
+            Toca una emoció per descobrir el seu color, on s'amaga al teu cos i quin superpoder t'ajuda a gestionar-la:
           </p>
 
           <div class="emotions-picker-grid" id="emotionsPickerGrid">
             <button class="emotion-btn rage active" data-emotion="rabia">
               <span class="emo-icon">🔥</span>
-              <span class="emo-name">Rabia / Ira</span>
+              <span class="emo-name">Ràbia / Ira</span>
             </button>
             <button class="emotion-btn fear" data-emotion="miedo">
               <span class="emo-icon">⚡</span>
-              <span class="emo-name">Miedo</span>
+              <span class="emo-name">Por</span>
             </button>
             <button class="emotion-btn sadness" data-emotion="tristeza">
               <span class="emo-icon">🌧️</span>
-              <span class="emo-name">Tristeza</span>
+              <span class="emo-name">Tristesa</span>
             </button>
             <button class="emotion-btn frustration" data-emotion="frustracion">
               <span class="emo-icon">🌪️</span>
-              <span class="emo-name">Frustración</span>
+              <span class="emo-name">Frustració</span>
             </button>
             <button class="emotion-btn shame" data-emotion="verguenza">
               <span class="emo-icon">🙈</span>
-              <span class="emo-name">Vergüenza</span>
+              <span class="emo-name">Vergonya</span>
             </button>
             <button class="emotion-btn joy" data-emotion="alegria">
               <span class="emo-icon">☀️</span>
-              <span class="emo-name">Alegría</span>
+              <span class="emo-name">Alegria</span>
             </button>
             <button class="emotion-btn peace" data-emotion="calma">
               <span class="emo-icon">🌊</span>
-              <span class="emo-name">Calma y Paz</span>
+              <span class="emo-name">Calma i Pau</span>
             </button>
           </div>
 
-          <!-- Ficha de detalle de la emoción seleccionada -->
-          <div class="emotion-detail-box" id="emotionDetailBox">
-            <!-- Rellenado dinámicamente con JavaScript -->
-          </div>
+          <div class="emotion-detail-box" id="emotionDetailBox"></div>
         </div>
 
-        <!-- El Escáner de Hoy: ¿Cómo me siento ahora mismo? -->
+        <!-- El Termòmetre del Cor d'Avui -->
         <div class="card checkin-card">
-          <div class="card-badge">🩺 Termómetro del Corazón</div>
-          <h2>¿Qué visita tienes en tu cuerpo hoy?</h2>
+          <div class="card-badge">🩺 Termòmetre del Cor</div>
+          <h2>Quina visita tens al cos ara mateix?</h2>
           <p class="section-intro">
-            Elige cómo te sientes ahora para compartirlo con mamá. ¡Mamá siempre te escucha con amor!
+            Tria com et sents ara per compartir-ho amb la mare. La mare sempre t'escolta amb tot el seu amor!
           </p>
 
           <div class="feelings-tag-list" id="feelingsTagList">
-            <button class="feel-tag" data-tag="Tengo mucha energía y ganas de reír">😄 Con energía</button>
-            <button class="feel-tag" data-tag="Noto calor o fuego por dentro">🔥 Con fuego dentro</button>
-            <button class="feel-tag" data-tag="Tengo miedo o me siento inquieto">😟 Con algo de miedo</button>
-            <button class="feel-tag" data-tag="Estoy triste o tengo ganas de llorar">😢 Un poco triste</button>
-            <button class="feel-tag" data-tag="Estoy cansado y necesito descansar">😴 Cansado</button>
-            <button class="feel-tag" data-tag="Me siento tranquilo y en paz">😌 En calma total</button>
+            <button class="feel-tag" data-tag="Tinc molta energia i ganes de riure">😄 Amb energia</button>
+            <button class="feel-tag" data-tag="Noto escalfor o foc a dins">🔥 Amb foc a dins</button>
+            <button class="feel-tag" data-tag="Tinc por o em sento inquiet">😟 Amb una mica de por</button>
+            <button class="feel-tag" data-tag="Estic trist o tinc ganes de plorar">😢 Una mica trist</button>
+            <button class="feel-tag" data-tag="Estic cansat i necessito descansar">😴 Cansat</button>
+            <button class="feel-tag" data-tag="Em sento tranquil i en pau">😌 En calma total</button>
           </div>
 
           <div id="checkinResult" class="checkin-result hidden">
             <div class="checkin-feedback-bubble">
               <span class="checkin-emoji">💖</span>
               <div>
-                <h4 id="checkinTitle">¡Gracias por escuchar a tu cuerpo!</h4>
-                <p id="checkinText">Contárselo a mamá hace que tu corazón se sienta ligero y seguro.</p>
+                <h4 id="checkinTitle">Gràcies per escoltar el teu cos!</h4>
+                <p id="checkinText">Explicar-ho a la mare fa que el teu cor se senti lleuger i segur.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ================= SECCIÓN 3: DOMADOR DE RABIA & ENFRIAR EL VOLCÁN ================= -->
+      <!-- ================= SECCIÓ 6: DOMADOR DE RÀBIA & ENFREDAR EL VOLCÀ ================= -->
       <section id="isla-volcan" class="content-section">
         <div class="card volcan-card">
-          <div class="card-badge">🌋 Gestión de la Ira y Autocontrol</div>
-          <h2>El Volcán y el Domador de Dragones</h2>
+          <div class="card-badge">🌋 Gestió de la Ira i Autocontrol</div>
+          <h2>El Volcà i el Domador de Dracs</h2>
           <p class="section-intro">
-            A veces, dentro del cuerpo sentimos un fuego gigante que quiere explotar. ¡Eso es la <strong>rabia</strong>! La rabia no es mala; nos avisa de que algo nos ha dolido o nos ha asustado. Pero <strong>tú eres el capitán de tu cuerpo</strong> y puedes aprender a enfriar el volcán sin quemar a nadie.
+            A vegades, a dins del cos sentim un foc gegant que vol explotar. Això és la <strong>ràbia</strong>! La ràbia no és dolenta; ens avisa que una cosa ens ha fet mal o ens ha espantat. Però <strong>tu ets el capità del teu cos</strong> i pots aprendre a refredar el volcà sense cremar ningú.
           </p>
 
-          <!-- El Semáforo del Volcán -->
+          <!-- El Semàfor del Volcà -->
           <div class="volcano-meter-box">
-            <h3>¿Cómo está tu volcán en este momento?</h3>
+            <h3>Com està el teu volcà ara mateix?</h3>
             <div class="volcano-levels">
               <button class="volcano-btn green" data-level="calma">
                 <span class="volcano-emoji">🟢 🌊</span>
-                <strong>Verde: Playa en Calma</strong>
-                <span>Me siento tranquilo y en paz</span>
+                <strong>Verd: Platja en Calma</strong>
+                <span>Em sento tranquil i en pau</span>
               </button>
               <button class="volcano-btn yellow" data-level="chispa">
                 <span class="volcano-emoji">🟡 💨</span>
-                <strong>Amarillo: Sale Humo</strong>
-                <span>Noto tensión, me estoy molestando</span>
+                <strong>Groc: Surt Fum</strong>
+                <span>Noto tensió, m'estic molestant</span>
               </button>
               <button class="volcano-btn red" data-level="fuego">
                 <span class="volcano-emoji">🔴 🌋</span>
-                <strong>Rojo: ¡Lava Caliente!</strong>
-                <span>Tengo ganas de gritar o romper algo</span>
+                <strong>Vermell: ¡Lava Calenta!</strong>
+                <span>Tinc ganes de cridar o trencar coses</span>
               </button>
             </div>
             <div id="volcanoAdvice" class="volcano-advice hidden"></div>
           </div>
 
-          <!-- Ejercicio 1: Técnica del Limón y la Roca (Apretar y Soltar) -->
+          <!-- Exercici 1: La Llimona Màgica -->
           <div class="subcard exercise-box">
             <div class="subcard-header">
               <span class="exercise-icon">🍋</span>
-              <h4>1. El Juego del Limón Mágico (Descarga Somática)</h4>
+              <h4>1. El Joc de la Llimona Màgica (Descàrrega Muscular)</h4>
             </div>
             <p>
-              Cuando la rabia sube a los brazos y la mandíbula, vamos a engañar al cerebro para relajar los músculos:
+              Quan la ràbia puja als braços i a la mandíbula, enganyarem el cervell per relaxar els músculs:
             </p>
             <div class="steps-mini">
               <div class="step-mini-item">
-                <strong>1. ¡Aprieta con fuerza!</strong> Cierra los puños como si exprimieras dos limones gigantes con todas tus fuerzas. Aprieta durante 5 segundos: <em>5... 4... 3... 2... 1...</em>
+                <strong>1. ¡Esprem amb força!</strong> Tanca els punys com si espremessis dues llimones gegants amb totes les teves forces durant 5 segons: <em>5... 4... 3... 2... 1...</em>
               </div>
               <div class="step-mini-item">
-                <strong>2. ¡Suelta de golpe!</strong> Abre las manos, sacúdelas y deja tus brazos colgando flojos como si fueras un muñeco de gelatina o de trapo.
+                <strong>2. ¡Deixa anar de cop!</strong> Obre les mans, sacseja-les i deixa els teus braços penjant tous com si fossis un ninot de gelatina o de drap.
               </div>
               <div class="step-mini-item">
-                <strong>3. Siente el alivio.</strong> ¿Ves cómo los brazos pesan menos y la rabia se escapa por los dedos?
+                <strong>3. Sent l'alleujament.</strong> Veus com els braços pesen menys i la ràbia s'escapa pels dits cap a terra?
               </div>
             </div>
-            <button id="lemonTimerBtn" class="action-btn">Hacer el ejercicio con temporizador (¡Exprime el limón!) ⏱️</button>
+            <button id="lemonTimerBtn" class="action-btn">Fer l'exercici amb temporitzador (¡Esprem la llimona!) ⏱️</button>
             <div id="lemonTimerDisplay" class="timer-display hidden"></div>
           </div>
 
-          <!-- Ejercicio 2: El Soplador de Burbujas de Lava -->
+          <!-- Exercici 2: El Bufador de Bombolles -->
           <div class="subcard exercise-box">
             <div class="subcard-header">
               <span class="exercise-icon">🌬️🫧</span>
-              <h4>2. La Respiración del Dragón a la Brisa</h4>
+              <h4>2. La Respiració del Drac a la Brisa</h4>
             </div>
             <p>
-              Primero soltamos el fuego como un dragón, y luego soplamos suavemente como pompas de jabón que no queremos que se rompan.
+              Primer traiem l'aire calent com un drac, i després bufem molt suaument com bombolles de sabó que no volem que explotin.
             </p>
 
             <div class="interactive-bubble-blower">
               <div class="bubble-area" id="bubbleArea">
                 <div class="central-bubble" id="centralBreathBubble">Respira aquí</div>
               </div>
-              <div class="bubble-instructions" id="bubbleInstruction">Toca el botón para iniciar la respiración guiada</div>
+              <div class="bubble-instructions" id="bubbleInstruction">Toca el botó per iniciar la respiració guiada</div>
               <div class="btn-group">
-                <button id="startBreathBubbleBtn" class="primary-btn">Iniciar Respiración de la Calma 🌬️</button>
-                <button id="stopBreathBubbleBtn" class="secondary-btn hidden">Detener</button>
+                <button id="startBreathBubbleBtn" class="primary-btn">Iniciar Respiració de la Calma 🌬️</button>
+                <button id="stopBreathBubbleBtn" class="secondary-btn hidden">Aturar</button>
               </div>
             </div>
           </div>
@@ -743,57 +748,57 @@
         </div>
       </section>
 
-      <!-- ================= SECCIÓN 4: MIS SUPERPODERES Y LOGROS ================= -->
+      <!-- ================= SECCIÓ 7: ELS MEUS SUPERPODERS ================= -->
       <section id="isla-superpoderes" class="content-section">
         <div class="card super-card">
-          <div class="card-badge">🌟 Mis Fortalezas</div>
-          <h2>El Muro de los Superpoderes</h2>
+          <div class="card-badge">🌟 Les meves Fortaleses</div>
+          <h2>El Mur dels Superpoders</h2>
           <p class="section-intro">
-            A veces se nos olvida lo increíbles que somos. Selecciona los superpoderes que has usado hoy o que tienes dentro de ti:
+            A vegades se'ns oblida com som d'increïbles. Selecciona els superpoders que has fet servir avui o que portes a dins teu:
           </p>
 
           <div class="superpowers-grid" id="superpowersGrid">
             <div class="power-card" data-power="valiente">
               <span class="power-icon">🦁</span>
-              <h4>Valentía</h4>
-              <p>Aunque tuve miedo o rabia, respiré y salí adelante.</p>
-              <button class="power-toggle-btn">Lo tengo ✨</button>
+              <h4>Valentia</h4>
+              <p>Tot i que vaig tenir por o ràbia, vaig respirar i vaig tirar endavant.</p>
+              <button class="power-toggle-btn">El tinc ✨</button>
             </div>
             <div class="power-card" data-power="amor">
               <span class="power-icon">💖</span>
-              <h4>Gran Corazón</h4>
-              <p>Sé dar abrazos cálidos y quiero mucho a mamá.</p>
-              <button class="power-toggle-btn">Lo tengo ✨</button>
+              <h4>Gran Cor</h4>
+              <p>Sé fer abraçades càlides i m'estimo molt la mare.</p>
+              <button class="power-toggle-btn">El tinc ✨</button>
             </div>
             <div class="power-card" data-power="curioso">
               <span class="power-icon">🔍</span>
-              <h4>Súper Creativo</h4>
-              <p>Me encanta inventar historias, dibujar y descubrir.</p>
-              <button class="power-toggle-btn">Lo tengo ✨</button>
+              <h4>Súper Creatiu</h4>
+              <p>M'encanta inventar històries, dibuixar i descobrir coses.</p>
+              <button class="power-toggle-btn">El tinc ✨</button>
             </div>
             <div class="power-card" data-power="reparador">
               <span class="power-icon">🌱</span>
-              <h4>Reparador Mágico</h4>
-              <p>Cuando me equivoco, puedo decir "lo siento" y empezar de nuevo.</p>
-              <button class="power-toggle-btn">Lo tengo ✨</button>
+              <h4>Reparador Màgic</h4>
+              <p>Quan m'equivoco, puc dir "ho sento" i tornar a començar.</p>
+              <button class="power-toggle-btn">El tinc ✨</button>
             </div>
             <div class="power-card" data-power="fuerza">
               <span class="power-icon">⚡</span>
-              <h4>Fuerza Noble</h4>
-              <p>Uso mi fuerza para proteger, jugar y construir cosas chulas.</p>
-              <button class="power-toggle-btn">Lo tengo ✨</button>
+              <h4>Força Noble</h4>
+              <p>Faig servir la meva força per protegir, jugar i construir coses xules.</p>
+              <button class="power-toggle-btn">El tinc ✨</button>
             </div>
             <div class="power-card" data-power="calma">
               <span class="power-icon">🧘</span>
-              <h4>Maestro de la Paz</h4>
-              <p>Hoy aprendí a escuchar a mi cuerpo y buscar mi calma.</p>
-              <button class="power-toggle-btn">Lo tengo ✨</button>
+              <h4>Mestre de la Pau</h4>
+              <p>Avui he après a escoltar el meu cos i trobar la meva calma.</p>
+              <button class="power-toggle-btn">El tinc ✨</button>
             </div>
           </div>
 
           <div class="add-custom-power">
-            <input type="text" id="customPowerInput" placeholder="Inventa tu propio superpoder de hoy...">
-            <button id="addCustomPowerBtn" class="action-btn">Añadir Superpoder 🌟</button>
+            <input type="text" id="customPowerInput" placeholder="Inventa el teu propi superpoder d'avui...">
+            <button id="addCustomPowerBtn" class="action-btn">Afegir Superpoder 🌟</button>
           </div>
           <div id="customPowerList" class="custom-power-list"></div>
         </div>
@@ -801,58 +806,57 @@
 
     </main>
 
-    <!-- ================= MODAL: RINCÓN SOS PARA MAMÁ ================= -->
+    <!-- ================= MODAL: RACÓ SOS PER A LA MARE ================= -->
     <div id="mamaSosModal" class="modal-overlay hidden">
       <div class="modal-card">
         <div class="modal-header">
           <div class="modal-title-wrap">
             <span class="modal-icon">🛡️💖</span>
-            <h3>Rincón de Co-Regulación para Mamá</h3>
+            <h3>Racó de Co-Regulació per a la Mare</h3>
           </div>
           <button id="closeMamaSosBtn" class="close-modal-btn">✖</button>
         </div>
         <div class="modal-body">
           <div class="alert-box mama-reminder">
-            <strong>Recordatorio de oro:</strong><br>
-            La rabia y las faltas de respeto no son un ataque personal contra ti, sino la alarma de un sistema nervioso que se sintió vulnerable y aterrado a los 2,5 años. Tú eres su puerto seguro. No entres en la lucha de poder.
+            <strong>Recordatori d'or:</strong><br>
+            La ràbia i les faltes de respecte no són un atac personal contra tu, sinó l'alarma d'un sistema nerviós que es va sentir vulnerable i aterrit als 2,5 anys. Tu ets el seu port segur. No entris mai a la lluita de poder.
           </div>
 
           <div class="guide-accordion">
             <div class="accordion-item">
-              <h4 class="accordion-header">🚨 Qué hacer en pleno estallido o falta de respeto</h4>
+              <h4 class="accordion-header">🚨 Què fer en ple esclat o falta de respecte</h4>
               <div class="accordion-content">
                 <ol>
-                  <li><strong>Baja tu propio tono de voz y postura:</strong> Si tú subes la voz, su amígdala interpreta que la agresión vuelve. Tu calma es su único regulador externo.</li>
-                  <li><strong>Pon el límite firme pero con amor (Separar conducta de identidad):</strong>
+                  <li><strong>Abaixa el teu to de veu i la teva postura:</strong> Si tu alces la veu, la seva amígdala interpreta que l'agressió torna. La teva calma és el seu únic regulador extern.</li>
+                  <li><strong>Posa el límit ferm però amb afecte (Separa conducta d'identitat):</strong>
                     <div class="quote-sample">
-                      <em>"Entiendo que estés furioso porque no podemos hacer eso ahora. Tienes derecho a estar enfadado, pero <strong>no voy a permitir que me hables con faltas de respeto</strong>. Te quiero demasiado para dejar que me trates mal. Mi trabajo es cuidarte. Cuando el volcán se enfríe, lo hablamos."</em>
+                      <em>"Entenc que estiguis molt enfadat perquè no podem fer això ara. Tens tot el dret a enfadar-te, però <strong>no et permetré que em parlis amb faltes de respecte</strong>. T'estimo massa per deixar que em tractis malament. La meva feina és cuidar-te. Quan el volcà es refredi, en parlem."</em>
                     </div>
                   </li>
-                  <li><strong>No intentes razonar ni dar sermones ahora:</strong> Su cerebro pensante está "desconectado". Espera a que baje la adrenalina (suele tardar 20-30 minutos).</li>
-                  <li><strong>Ofrece presencia sin invadir:</strong> <em>"Estoy aquí a tu lado cuando quieras un abrazo o respirar juntos."</em></li>
+                  <li><strong>No intentis raonar ni donar sermons ara:</strong> El seu cervell pensant està "desconnectat". Espera que baixi l'adrenalina (sol trigar entre 20 i 30 minuts).</li>
+                  <li><strong>Ofereix presència sense envair:</strong> <em>"Sóc aquí al teu costat quan vulguis una abraçada o respirar junts."</em></li>
                 </ol>
               </div>
             </div>
 
             <div class="accordion-item">
-              <h4 class="accordion-header">🌱 Qué hacer DESPUÉS (Cuando volvió la calma)</h4>
+              <h4 class="accordion-header">🌱 Què fer DESPRÉS (Quan ha tornat la calma)</h4>
               <div class="accordion-content">
                 <ul>
-                  <li><strong>Reparar el vínculo:</strong> Un abrazo cálido. <em>"Ya pasó la tormenta. Te sigo queriendo igual que siempre."</em></li>
-                  <li><strong>Enseñar la alternativa:</strong> <em>"La próxima vez que sientas tanta furia por dentro, puedes decirme: 'Mamá, tengo muchísima rabia', o apretar los limones mágicos, pero no decir palabras feas."</em></li>
-                  <li><strong>Cuidado mutuo:</strong> Felicítate a ti misma por mantenerte firme y amorosa. Estás rompiendo un ciclo de dolor y enseñándole a sentirse a salvo.</li>
+                  <li><strong>Reparar el vincle:</strong> Una abraçada càlida. <em>"Ja ha passat la tempesta. T'estimo igual que sempre."</em></li>
+                  <li><strong>Ensenyar l'alternativa:</strong> <em>"La propera vegada que sentis tanta ràbia per dins, em pots dir: 'Mare, tinc molta ràbia', o esprémer les llimones màgiques, però no dir paraules lletges."</em></li>
+                  <li><strong>Cura mútua:</strong> Felicita't a tu mateixa per mantenir-te ferma i amorosa. Estàs trencant un cicle de dolor i ensenyant-li a sentir-se segur.</li>
                 </ul>
               </div>
             </div>
 
             <div class="accordion-item">
-              <h4 class="accordion-header">📱 Cómo instalar esta App en tu móvil o tablet (100% Gratis)</h4>
+              <h4 class="accordion-header">📱 Com instal·lar aquesta App a la tauleta o mòbil (100% De franc)</h4>
               <div class="accordion-content">
-                <p>Esta aplicación no requiere ningún pago ni servidor activo:</p>
+                <p>Aquesta aplicació no requereix cap pagament ni servidor actiu:</p>
                 <ul>
-                  <li><strong>En Android / Chrome:</strong> Toca en los tres puntos de arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a la pantalla de inicio"</strong>. Funcionará como una app nativa, a pantalla completa y sin internet.</li>
-                  <li><strong>En iPhone / iPad (Safari):</strong> Toca en el botón de compartir (cuadrado con flecha hacia arriba) y selecciona <strong>"Añadir a pantalla de inicio"</strong>.</li>
-                  <li><strong>Subir a Netlify Drop:</strong> Solo tienes que arrastrar la carpeta o el archivo `.zip` en <a href="https://app.netlify.com/drop" target="_blank" style="color:#72efdd; text-decoration:underline;">app.netlify.com/drop</a> y tendrás tu dirección web gratuita disponible 24 horas al día, 365 días al año, sin necesidad de encender el ordenador.</li>
+                  <li><strong>A Android / Chrome:</strong> Toca els 3 puntets de dalt a la dreta i selecciona <strong>"Instal·la l'aplicació"</strong> o <strong>"Afegeix a la pantalla d'inici"</strong>. Funcionarà com una app nativa, a pantalla completa i sense internet.</li>
+                  <li><strong>A iPhone / iPad (Safari):</strong> Toca el botó de compartir (quadrat amb fletxa cap amunt) i selecciona <strong>"Afegeix a la pantalla d'inici"</strong>.</li>
                 </ul>
               </div>
             </div>
@@ -862,9 +866,9 @@
       </div>
     </div>
 
-    <!-- Barra de pie de página cálida -->
+    <!-- Barra de peu de pàgina -->
     <footer class="app-footer">
-      <p>Hecho con amor infinito para acompañaros cada noche en vuestro camino de calma y alegría. 🏮✨</p>
+      <p>Fet amb amor infinit per acompanyar-vos cada nit en el vostre camí de calma i alegria. 🏮✨</p>
     </footer>
 
   </div>
@@ -873,20 +877,16 @@
   <script src="audio.js"></script>
   <script src="app.js"></script>
   <script>
-    // Registro y auto-actualización silenciosa de la aplicación
+    // Registre del Service Worker per a funcionament offline i PWA
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js')
           .then((reg) => {
-            // Comprobar si hay una versión nueva en cada inicio
             reg.update();
-
             reg.addEventListener('updatefound', () => {
               const newWorker = reg.installing;
               newWorker.addEventListener('statechange', () => {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                  console.log('Nueva versión disponible. Actualizando automáticamente...');
-                  // Recarga suave para aplicar cambios
                   window.location.reload();
                 }
               });

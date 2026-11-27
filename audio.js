@@ -1,6 +1,7 @@
 /**
- * audio.js - Generador de música relajante y sonidos ambientales
- * Basado en Web Audio API: 100% nativo, sin archivos externos, funciona sin conexión.
+ * audio.js - Motor de melodies dolces i cançons de bressol pures
+ * Sense cap soroll blanc, sense xiulets ni ones estranyes.
+ * 100% notes musicals pures estil capseta de música, celesta i arpa suau.
  */
 
 class CalmingAudioEngine {
@@ -9,25 +10,59 @@ class CalmingAudioEngine {
     this.isPlaying = false;
     this.currentTrackIndex = 0;
     this.masterGain = null;
-    this.currentNodes = [];
-    this.chimeTimer = null;
-    this.volume = 0.7;
+    this.melodyTimer = null;
+    this.padOscs = [];
+    this.volume = 0.55;
+    this.stepIndex = 0;
 
+    // 4 Melodies musicals dolces i reconfortants en català
     this.tracks = [
       {
-        id: 'sea_breeze',
-        name: 'Olas del Mar & Cúpula de Paz',
-        desc: 'Rumor de olas suaves con notas tibias que calman el corazón'
+        id: 'capseta_fades',
+        name: 'Capseta de Música de les Fades 🧚',
+        tempo: 2200,
+        // Melodia dolça de bressol pentatònica
+        notes: [
+          523.25, 523.25, 783.99, 783.99, 880.00, 880.00, 783.99,
+          698.46, 698.46, 659.25, 659.25, 587.33, 587.33, 523.25,
+          783.99, 783.99, 698.46, 698.46, 659.25, 659.25, 587.33
+        ],
+        chord: [130.81, 196.00, 261.63] // Do Major càlid
       },
       {
-        id: 'starlight_lullaby',
-        name: 'Nana de las Estrellas Doradas',
-        desc: 'Campanitas suaves de ensueño y acordes reconfortantes'
+        id: 'bressol_brahms',
+        name: 'El Somni del Petit Valent (Cançó de Bressol) 🌙',
+        tempo: 2400,
+        // Adaptació bressol clàssica suau
+        notes: [
+          659.25, 659.25, 783.99, 659.25, 659.25, 783.99, 659.25, 783.99,
+          1046.50, 987.77, 880.00, 880.00, 783.99, 587.33, 659.25, 698.46,
+          587.33, 587.33, 659.25, 698.46, 783.99, 880.00, 659.25, 523.25
+        ],
+        chord: [174.61, 220.00, 261.63] // Fa Major dolç
       },
       {
-        id: 'heartbeat_shield',
-        name: 'Abrazo Seguro & Respiración Serena',
-        desc: 'Tono rítmico profundo y cálido que relaja el cuerpo'
+        id: 'arpa_estels',
+        name: 'Arpa Màgica dels Estels 🌟',
+        tempo: 1900,
+        // Arpegi fluid d'arpa celestial
+        notes: [
+          349.23, 440.00, 523.25, 698.46, 880.00, 698.46, 523.25, 440.00,
+          392.00, 493.88, 587.33, 783.99, 987.77, 783.99, 587.33, 493.88,
+          329.63, 392.00, 523.25, 659.25, 783.99, 659.25, 523.25, 392.00
+        ],
+        chord: [146.83, 220.00, 293.66] // Re menor suau i reconfortant
+      },
+      {
+        id: 'campanes_pau',
+        name: 'Campanetes de la Lluna i Pau 🕊️',
+        tempo: 2600,
+        // Notes espaiades molt relaxants
+        notes: [
+          523.25, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25,
+          587.33, 783.99, 880.00, 1174.66, 880.00, 783.99, 587.33, 523.25
+        ],
+        chord: [130.81, 164.81, 196.00] // Do Major profund
       }
     ];
   }
@@ -65,23 +100,12 @@ class CalmingAudioEngine {
 
   playTrack(index) {
     this.initContext();
-    this.stopCurrentNodes();
+    this.stopCurrent();
     this.currentTrackIndex = (index + this.tracks.length) % this.tracks.length;
     const track = this.tracks[this.currentTrackIndex];
 
-    switch (track.id) {
-      case 'sea_breeze':
-        this.startSeaBreeze();
-        break;
-      case 'starlight_lullaby':
-        this.startStarlightLullaby();
-        break;
-      case 'heartbeat_shield':
-        this.startHeartbeatShield();
-        break;
-      default:
-        this.startSeaBreeze();
-    }
+    this.startWarmPad(track.chord);
+    this.startMelodySequence(track);
 
     this.isPlaying = true;
     return track;
@@ -92,133 +116,115 @@ class CalmingAudioEngine {
   }
 
   stop() {
-    this.stopCurrentNodes();
+    this.stopCurrent();
     this.isPlaying = false;
   }
 
-  stopCurrentNodes() {
-    if (this.chimeTimer) {
-      clearInterval(this.chimeTimer);
-      this.chimeTimer = null;
+  stopCurrent() {
+    if (this.melodyTimer) {
+      clearInterval(this.melodyTimer);
+      this.melodyTimer = null;
     }
-    this.currentNodes.forEach(node => {
+    this.padOscs.forEach(node => {
       try {
         if (node.stop) node.stop();
         if (node.disconnect) node.disconnect();
       } catch (e) {}
     });
-    this.currentNodes = [];
+    this.padOscs = [];
+    this.stepIndex = 0;
   }
 
-  // Pista 1: Olas del mar con acordes flotantes cálidos
-  startSeaBreeze() {
-    const t = this.ctx.currentTime;
-    
-    // Generador de ruido rosa/blanco para olas
-    const bufferSize = this.ctx.sampleRate * 2;
-    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const output = noiseBuffer.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
-      b6 = white * 0.115926;
-    }
+  /**
+   * Coixí harmònic pur (sons suaus de vellut per acompanyar)
+   */
+  startWarmPad(chordFreqs) {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
 
-    const whiteNoise = this.ctx.createBufferSource();
-    whiteNoise.buffer = noiseBuffer;
-    whiteNoise.loop = true;
-
-    // Filtro paso bajo modulado lentamente para simular oleaje rítmico (olas de 8 seg)
-    const waveFilter = this.ctx.createBiquadFilter();
-    waveFilter.type = 'lowpass';
-    waveFilter.frequency.setValueAtTime(250, t);
-
-    const waveGain = this.ctx.createGain();
-    waveGain.gain.setValueAtTime(0.2, t);
-
-    // LFO para modular la ola
-    const lfo = this.ctx.createOscillator();
-    lfo.frequency.setValueAtTime(0.12, t); // Una ola cada ~8.3 segundos
-    const lfoGain = this.ctx.createGain();
-    lfoGain.gain.setValueAtTime(180, t);
-
-    lfo.connect(waveFilter.frequency);
-    whiteNoise.connect(waveFilter);
-    waveFilter.connect(waveGain);
-    waveGain.connect(this.masterGain);
-
-    whiteNoise.start();
-    lfo.start();
-    this.currentNodes.push(whiteNoise, lfo, waveGain, waveFilter);
-
-    // Acordes flotantes pacíficos (Frecuencias basadas en F - Do - La bemol - Mi bemol / 432 Hz)
-    const baseFreqs = [174, 216, 258, 324]; // Tonos cálidos y relajantes
-    baseFreqs.forEach((freq, idx) => {
-      const osc = this.ctx.createOscillator();
-      const oscGain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, t);
-
-      // Micro modulaciones para sonido sedoso
-      const subtleLfo = this.ctx.createOscillator();
-      subtleLfo.frequency.setValueAtTime(0.08 + idx * 0.02, t);
-      const subtleGain = this.ctx.createGain();
-      subtleGain.gain.setValueAtTime(0.02, t);
-
-      oscGain.gain.setValueAtTime(0.035, t);
-      subtleLfo.connect(oscGain.gain);
-
-      osc.connect(oscGain);
-      oscGain.connect(this.masterGain);
-
-      osc.start();
-      subtleLfo.start();
-      this.currentNodes.push(osc, subtleLfo, oscGain);
-    });
-  }
-
-  // Pista 2: Nana de las Estrellas Doradas (Campanitas tibias + pad armónico)
-  startStarlightLullaby() {
-    const t = this.ctx.currentTime;
-    
-    // Pad de ensueño en escala pentatónica mayor
-    const chord = [196.00, 246.94, 293.66, 392.00]; // G mayor cálido
-    chord.forEach((freq) => {
+    chordFreqs.forEach((freq) => {
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, t);
-
       const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(450, t);
 
-      gain.gain.setValueAtTime(0.03, t);
+      osc.type = 'sine'; // Ona pura sense distorsió
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(260, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.02, now + 2.5); // Entrada molt suau
 
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(this.masterGain);
 
-      osc.start();
-      this.currentNodes.push(osc, filter, gain);
+      osc.start(now);
+      this.padOscs.push(osc, gain, filter);
     });
-
-    // Pequeñas campanitas o destellos de estrellas cada 3-5 segundos
-    const starNotes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50]; // Notas celestiales
-    this.chimeTimer = setInterval(() => {
-      if (!this.isPlaying) return;
-      const noteFreq = starNotes[Math.floor(Math.random() * starNotes.length)];
-      this.playSingleChime(noteFreq);
-    }, 3800);
   }
 
+  /**
+   * Seqüenciador de la melodia de bressol
+   */
+  startMelodySequence(track) {
+    this.stepIndex = 0;
+    this.playBellNote(track.notes[0]);
+    this.stepIndex = 1;
+
+    this.melodyTimer = setInterval(() => {
+      if (!this.isPlaying) return;
+      const noteFreq = track.notes[this.stepIndex];
+      this.playBellNote(noteFreq);
+      this.stepIndex = (this.stepIndex + 1) % track.notes.length;
+    }, track.tempo);
+  }
+
+  /**
+   * Nota de campana/capseta de música cristal·lina i dolça
+   */
+  playBellNote(freq) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    // Envolupant acústic suau: atac ràpid i ressonància càlida
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.055, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+
+    // Ressonància dolça subtil
+    const overtone = this.ctx.createOscillator();
+    const overGain = this.ctx.createGain();
+    overtone.type = 'sine';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    overGain.gain.setValueAtTime(0.0001, now);
+    overGain.gain.linearRampToValueAtTime(0.012, now + 0.03);
+    overGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    overtone.connect(overGain);
+    overGain.connect(this.masterGain);
+
+    osc.start(now);
+    overtone.start(now);
+
+    osc.stop(now + 2.7);
+    overtone.stop(now + 1.2);
+  }
+
+  /**
+   * Campaneta per a les interaccions del joc
+   */
   playSingleChime(freq) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
@@ -228,74 +234,17 @@ class CalmingAudioEngine {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, now);
 
-    // Envolvente de campana suave
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.04, now + 0.1);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
 
     osc.start(now);
-    osc.stop(now + 3.3);
-  }
-
-  // Pista 3: Latido protector y brisa tibia
-  startHeartbeatShield() {
-    const t = this.ctx.currentTime;
-
-    // Tono profundo protector (432Hz fundamental en subarmónico 108Hz)
-    const drone = this.ctx.createOscillator();
-    const droneGain = this.ctx.createGain();
-    drone.type = 'sine';
-    drone.frequency.setValueAtTime(108, t);
-    droneGain.gain.setValueAtTime(0.05, t);
-
-    drone.connect(droneGain);
-    droneGain.connect(this.masterGain);
-    drone.start();
-    this.currentNodes.push(drone, droneGain);
-
-    // Armónico suave en quinta
-    const fifth = this.ctx.createOscillator();
-    const fifthGain = this.ctx.createGain();
-    fifth.type = 'sine';
-    fifth.frequency.setValueAtTime(162, t);
-    fifthGain.gain.setValueAtTime(0.03, t);
-
-    fifth.connect(fifthGain);
-    fifthGain.connect(this.masterGain);
-    fifth.start();
-    this.currentNodes.push(fifth, fifthGain);
-
-    // Pulso rítmico suave simulando latido materno tranquilo (60 bpm)
-    this.chimeTimer = setInterval(() => {
-      if (!this.isPlaying) return;
-      this.playSoftHeartThump();
-    }, 1800);
-  }
-
-  playSoftHeartThump() {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(70, now);
-    osc.frequency.exponentialRampToValueAtTime(45, now + 0.25);
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.05, now + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-
-    osc.start(now);
-    osc.stop(now + 0.55);
+    osc.stop(now + 1.7);
   }
 }
 
-// Instancia global
+// Instància global
 window.calmingAudio = new CalmingAudioEngine();
