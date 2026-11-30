@@ -1234,6 +1234,45 @@ let activeMeditationLang = localStorage.getItem('far_med_lang') || 'es'; // 'es'
 let meditationUtteranceIndex = 0;
 let isMeditationRunning = false;
 let meditationPauseTimer = null;
+let ytPlayer = null;
+let isYtApiReady = false;
+
+window.onYouTubeIframeAPIReady = function() {
+  const frame = document.getElementById('meditationYoutubeFrame');
+  if (frame && window.YT) {
+    try {
+      ytPlayer = new YT.Player('meditationYoutubeFrame', {
+        events: {
+          'onReady': () => { isYtApiReady = true; }
+        }
+      });
+    } catch(e) {}
+  }
+};
+
+function playYouTubeVideo() {
+  if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+    try {
+      ytPlayer.playVideo();
+    } catch(e) {}
+  }
+  const frame = document.getElementById('meditationYoutubeFrame');
+  if (frame && frame.contentWindow) {
+    frame.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+  }
+}
+
+function pauseYouTubeVideo() {
+  if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+    try {
+      ytPlayer.pauseVideo();
+    } catch(e) {}
+  }
+  const frame = document.getElementById('meditationYoutubeFrame');
+  if (frame && frame.contentWindow) {
+    frame.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+  }
+}
 
 function stopCurrentMeditationVoice() {
   isMeditationRunning = false;
@@ -1241,6 +1280,7 @@ function stopCurrentMeditationVoice() {
     clearTimeout(meditationPauseTimer);
     meditationPauseTimer = null;
   }
+  pauseYouTubeVideo();
   if (momAudioInstance) {
     momAudioInstance.pause();
     momAudioInstance = null;
@@ -1286,6 +1326,8 @@ function initGuidedMeditationSubmodule() {
   const ytInput = document.getElementById('customYoutubeInput');
   const saveYtBtn = document.getElementById('saveYoutubeBtn');
   const ytFeedback = document.getElementById('youtubeUrlFeedback');
+  const playYoutubeDirectBtn = document.getElementById('playYoutubeDirectBtn');
+  const ytDirectLink = document.getElementById('ytDirectLink');
 
   // Elements de la Gravadora de la Mare
   const startRecordBtn = document.getElementById('startMomRecordBtn');
@@ -1325,17 +1367,20 @@ function initGuidedMeditationSubmodule() {
   function updateYouTubeFrame() {
     if (!ytFrame) return;
     const custom = localStorage.getItem(`far_yt_url_${activeMeditationId}`) || localStorage.getItem('far_yt_url_global');
-    if (custom) {
-      const embed = extractYouTubeEmbedUrl(custom);
-      if (embed) {
-        ytFrame.src = embed;
-        if (ytInput) ytInput.value = custom;
-        return;
-      }
+    const urlToUse = custom || 'https://youtu.be/fRL0_96qcUs';
+    const embed = extractYouTubeEmbedUrl(urlToUse);
+    if (embed) {
+      ytFrame.src = embed;
+      if (ytInput) ytInput.value = urlToUse;
+      if (ytDirectLink) ytDirectLink.href = urlToUse;
     }
-    const def = DEFAULT_MEDITATION_YOUTUBE[activeMeditationId] || DEFAULT_MEDITATION_YOUTUBE.cloud;
-    ytFrame.src = def;
-    if (ytInput) ytInput.value = 'https://youtu.be/fRL0_96qcUs';
+  }
+
+  if (playYoutubeDirectBtn) {
+    playYoutubeDirectBtn.addEventListener('click', () => {
+      startMeditation();
+      playYouTubeVideo();
+    });
   }
 
   if (saveYtBtn && ytInput) {
@@ -1347,6 +1392,7 @@ function initGuidedMeditationSubmodule() {
         localStorage.setItem(`far_yt_url_${activeMeditationId}`, url);
         localStorage.setItem('far_yt_url_global', url);
         if (ytFrame) ytFrame.src = embed;
+        if (ytDirectLink) ytDirectLink.href = url;
         if (ytFeedback) {
           ytFeedback.textContent = '✨ Vídeo actualitzat correctament!';
           ytFeedback.classList.remove('hidden');
@@ -1640,6 +1686,7 @@ function initGuidedMeditationSubmodule() {
     if (currentMedMode === 'youtube') {
       const vidCont = document.getElementById('meditationVideoContainer');
       if (vidCont) vidCont.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      playYouTubeVideo();
       stepMeditationSilently();
     } else if (currentMedMode === 'recorder') {
       const blob = await getMomVoiceBlob(activeMeditationId);

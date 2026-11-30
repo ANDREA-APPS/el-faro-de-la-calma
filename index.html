@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2.0.0">
 </head>
 <body>
   <!-- Fons dinàmic amb cel estrellat i far -->
@@ -246,25 +246,25 @@
                 </div>
               </div>
 
-              <!-- Selector d'Idioma per a la veu i el text -->
+              <!-- Selector d'Idioma per al guió del conte -->
               <div class="med-lang-control-box">
                 <div class="med-lang-left">
-                  <span class="med-lang-title">🗣️ Idioma de la veu i de la meditació:</span>
-                  <span class="med-lang-hint">(En castellà la pronunciació és més càlida, humana i relaxant com el vídeo)</span>
+                  <span class="med-lang-title">🗣️ Idioma del text del conte:</span>
+                  <span class="med-lang-hint">(El vídeo original de YouTube està narrat en castellà per Miryam Domínguez; per a català pots gravar la teva veu o llegir-li tu)</span>
                 </div>
                 <div class="med-lang-toggle-btns">
                   <button type="button" class="med-lang-pill active" id="medVoiceLangEs" data-lang="es">
-                    🇪🇸 Castellano (Recomendado)
+                    🇪🇸 Castellano (Vídeo)
                   </button>
                   <button type="button" class="med-lang-pill" id="medVoiceLangCa" data-lang="ca">
-                    🐱 Català
+                    🐱 Català (Guió)
                   </button>
                 </div>
               </div>
 
               <!-- Selector de Mode de Guia (Sense Veu de Robot) -->
               <div class="med-mode-selector-wrap">
-                <span class="med-mode-title">🌟 Com voleu fer la meditació aquesta nit? (Sense veus de robot):</span>
+                <span class="med-mode-title">🌟 Com voleu fer la meditació aquesta nit? (100% Sense Veus de Robot):</span>
                 <div class="meditation-mode-tabs">
                   <button type="button" class="med-mode-tab active" data-mode="youtube">
                     🎬 Veu Humana Real (Vídeo)
@@ -282,13 +282,22 @@
               <div class="human-audio-player-box med-mode-panel active" id="youtubePlayerCard">
                 <div class="video-container" id="meditationVideoContainer">
                   <iframe id="meditationYoutubeFrame" 
-                          src="https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0" 
+                          src="https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0&playsinline=1" 
                           title="Meditació Guiada Infantil Real" 
                           frameborder="0" 
                           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                           allowfullscreen>
                   </iframe>
                 </div>
+                <div class="video-play-actions-row">
+                  <button type="button" id="playYoutubeDirectBtn" class="primary-btn youtube-play-trigger-btn">
+                    ▶️ Iniciar Vídeo amb Veu Humana Real
+                  </button>
+                  <a href="https://youtu.be/fRL0_96qcUs" target="_blank" rel="noopener noreferrer" class="secondary-btn yt-direct-open-link" id="ytDirectLink">
+                    📱 Obrir a l'App de YouTube
+                  </a>
+                </div>
+                <p class="yt-play-tip">💡 <em>Consell:</em> Pots prémer el botó d'aquí sobre o tocar directament el reproductor del vídeo per escoltar la veu dolça de la narradora.</p>
                 <div class="youtube-custom-link-box">
                   <span class="yt-link-label">🔗 Tens un altre enllaç de YouTube o conte preferit?</span>
                   <div class="yt-link-input-row">
@@ -1137,11 +1146,12 @@
 
   </div>
 
-  <!-- Scripts -->
-  <script src="audio.js"></script>
-  <script src="app.js"></script>
+  <!-- Scripts amb control de versió per evitar memòria cau antiga -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="audio.js?v=2.0.0"></script>
+  <script src="app.js?v=2.0.0"></script>
   <script>
-    // Registre del Service Worker per a funcionament offline i PWA
+    // Forçar actualització immediata del Service Worker i buidar qualsevol cau antiga
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js')
@@ -1151,6 +1161,14 @@
               const newWorker = reg.installing;
               newWorker.addEventListener('statechange', () => {
                 if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  // Netejar memòries antigues i recarregar
+                  if ('caches' in window) {
+                    caches.keys().then((names) => {
+                      names.forEach((name) => {
+                        if (name !== 'el-faro-calma-v2.0.0') caches.delete(name);
+                      });
+                    });
+                  }
                   window.location.reload();
                 }
               });
