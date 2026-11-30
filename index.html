@@ -280,6 +280,9 @@
 
               <!-- Panell 1: Reproductor de YouTube de Veu Humana Real -->
               <div class="human-audio-player-box med-mode-panel active" id="youtubePlayerCard">
+                <div class="video-info-badge" id="ytDescBadge">
+                  ☁️ Vídeo recomanat: El Viaje en la Nube de Algodón (Miryam Domínguez) - Veu dolça i càlida
+                </div>
                 <div class="video-container" id="meditationVideoContainer">
                   <iframe id="meditationYoutubeFrame" 
                           src="https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0&playsinline=1" 
@@ -291,15 +294,15 @@
                 </div>
                 <div class="video-play-actions-row">
                   <button type="button" id="playYoutubeDirectBtn" class="primary-btn youtube-play-trigger-btn">
-                    ▶️ Iniciar Vídeo amb Veu Humana Real
+                    ▶️ Iniciar Meditació i Música
                   </button>
                   <a href="https://youtu.be/fRL0_96qcUs" target="_blank" rel="noopener noreferrer" class="secondary-btn yt-direct-open-link" id="ytDirectLink">
                     📱 Obrir a l'App de YouTube
                   </a>
                 </div>
-                <p class="yt-play-tip">💡 <em>Consell:</em> Pots prémer el botó d'aquí sobre o tocar directament el reproductor del vídeo per escoltar la veu dolça de la narradora.</p>
+                <p class="yt-play-tip">💡 <em>Consell per a mòbils:</em> Toca directament la pantalla del vídeo aquí a dalt per activar la veu humana dolça de la narradora amb un sol toc.</p>
                 <div class="youtube-custom-link-box">
-                  <span class="yt-link-label">🔗 Tens un altre enllaç de YouTube o conte preferit?</span>
+                  <span class="yt-link-label">🔗 Tens un altre enllaç de YouTube o conte preferit per a aquesta meditació?</span>
                   <div class="yt-link-input-row">
                     <input type="text" id="customYoutubeInput" placeholder="Enganxa aquí l'enllaç de YouTube..." value="https://youtu.be/fRL0_96qcUs">
                     <button type="button" id="saveYoutubeBtn" class="action-btn">Carregar Vídeo 🎬</button>
@@ -1142,14 +1145,19 @@
     <!-- Barra de peu de pàgina -->
     <footer class="app-footer">
       <p>Fet amb amor infinit per acompanyar-vos cada nit en el vostre camí de calma i alegria. 🏮✨</p>
+      <div class="cache-refresh-wrap">
+        <button type="button" id="forceUpdateAppBtn" class="clean-cache-btn">
+          🔄 Si el mòbil mostra alguna cosa antiga, toca aquí per actualitzar (v2.1.0)
+        </button>
+      </div>
     </footer>
 
   </div>
 
   <!-- Scripts amb control de versió per evitar memòria cau antiga -->
   <script src="https://www.youtube.com/iframe_api"></script>
-  <script src="audio.js?v=2.0.0"></script>
-  <script src="app.js?v=2.0.0"></script>
+  <script src="audio.js?v=2.1.0"></script>
+  <script src="app.js?v=2.1.0"></script>
   <script>
     // Forçar actualització immediata del Service Worker i buidar qualsevol cau antiga
     if ('serviceWorker' in navigator) {
@@ -1165,7 +1173,7 @@
                   if ('caches' in window) {
                     caches.keys().then((names) => {
                       names.forEach((name) => {
-                        if (name !== 'el-faro-calma-v2.0.0') caches.delete(name);
+                        if (name !== 'el-faro-calma-v2.1.0') caches.delete(name);
                       });
                     });
                   }

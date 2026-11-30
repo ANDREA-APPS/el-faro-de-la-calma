@@ -2834,6 +2834,39 @@ body {
   border-color: var(--gold-warm);
 }
 
+.video-info-badge {
+  background: rgba(255, 217, 102, 0.15);
+  border: 1px solid rgba(255, 217, 102, 0.35);
+  color: var(--gold-warm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.cache-refresh-wrap {
+  margin-top: 12px;
+}
+
+.clean-cache-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clean-cache-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: var(--teal-calm);
+}
+
 /* ================= FOOTER ================= */
 .app-footer {
   text-align: center;
@@ -2841,6 +2874,7 @@ body {
   color: var(--text-muted);
   margin-top: auto;
   padding-top: 20px;
+  padding-bottom: 25px;
 }
 
 /* ================= UTILIDADES ================= */

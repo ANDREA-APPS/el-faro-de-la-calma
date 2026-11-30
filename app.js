@@ -1229,11 +1229,20 @@ function initChestHistorySubmodule() {
 /* ============================================================
    SUBMÒDUL 3: LES 3 MEDITACIONS GUIADES INFANTILS (PAS 3)
    ============================================================ */
-let activeMeditationId = 'cloud'; // 'cloud', 'shield', 'forest'
+let activeMeditationId = localStorage.getItem('far_active_med_id') || 'cloud'; // 'cloud', 'shield', 'forest'
 let activeMeditationLang = localStorage.getItem('far_med_lang') || 'es'; // 'es' recomanat per defecte per a màxima calidesa
+let currentMedMode = localStorage.getItem('far_med_mode');
+if (!currentMedMode || currentMedMode === 'undefined' || !['youtube', 'recorder', 'music-only'].includes(currentMedMode)) {
+  currentMedMode = 'youtube';
+}
 let meditationUtteranceIndex = 0;
 let isMeditationRunning = false;
 let meditationPauseTimer = null;
+let momAudioInstance = null;
+let momMediaRecorder = null;
+let momAudioChunks = [];
+let momRecordTimer = null;
+let momRecordSeconds = 0;
 let ytPlayer = null;
 let isYtApiReady = false;
 
@@ -1283,6 +1292,7 @@ function stopCurrentMeditationVoice() {
   pauseYouTubeVideo();
   if (momAudioInstance) {
     momAudioInstance.pause();
+    momAudioInstance.currentTime = 0;
     momAudioInstance = null;
   }
   if (window.speechSynthesis) {
@@ -1311,6 +1321,7 @@ function initGuidedMeditationSubmodule() {
   const scriptContainer = document.getElementById('meditationScriptContainer');
   const progressText = document.getElementById('voiceProgressText');
   const visualIcon = document.getElementById('medVisualIcon');
+  const stepTitle = document.getElementById('meditationStepTitle');
   const timerPills = document.querySelectorAll('.timer-pills .timer-pill');
 
   // Elements de Modes
@@ -1328,6 +1339,7 @@ function initGuidedMeditationSubmodule() {
   const ytFeedback = document.getElementById('youtubeUrlFeedback');
   const playYoutubeDirectBtn = document.getElementById('playYoutubeDirectBtn');
   const ytDirectLink = document.getElementById('ytDirectLink');
+  const ytDescBadge = document.getElementById('ytDescBadge');
 
   // Elements de la Gravadora de la Mare
   const startRecordBtn = document.getElementById('startMomRecordBtn');
@@ -1339,8 +1351,12 @@ function initGuidedMeditationSubmodule() {
   const recordFeedback = document.getElementById('momRecordFeedback');
 
   function setMeditationMode(mode) {
+    if (!['youtube', 'recorder', 'music-only'].includes(mode)) {
+      mode = 'youtube';
+    }
     currentMedMode = mode;
     localStorage.setItem('far_med_mode', mode);
+
     modeTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-mode') === mode));
     Object.keys(modePanels).forEach(k => {
       if (modePanels[k]) {
@@ -1366,13 +1382,21 @@ function initGuidedMeditationSubmodule() {
 
   function updateYouTubeFrame() {
     if (!ytFrame) return;
-    const custom = localStorage.getItem(`far_yt_url_${activeMeditationId}`) || localStorage.getItem('far_yt_url_global');
-    const urlToUse = custom || 'https://youtu.be/fRL0_96qcUs';
+    const custom = localStorage.getItem(`far_yt_url_${activeMeditationId}`);
+    const urlToUse = custom || DEFAULT_MEDITATION_YOUTUBE[activeMeditationId] || 'https://youtu.be/fRL0_96qcUs';
     const embed = extractYouTubeEmbedUrl(urlToUse);
     if (embed) {
       ytFrame.src = embed;
       if (ytInput) ytInput.value = urlToUse;
       if (ytDirectLink) ytDirectLink.href = urlToUse;
+    }
+    if (ytDescBadge) {
+      const descriptions = {
+        cloud: '☁️ Vídeo recomanat: El Viaje en la Nube de Algodón (Miryam Domínguez) - Veu dolça i càlida',
+        shield: '🛡️ Vídeo recomanat: L\'Escut de Llum i Protecció - Fora pors i descans màgic',
+        forest: '🌲 Vídeo recomanat: El Bosc Màgic dels Somnis - Bressol natural i calma'
+      };
+      ytDescBadge.textContent = descriptions[activeMeditationId] || descriptions.cloud;
     }
   }
 
@@ -1390,11 +1414,10 @@ function initGuidedMeditationSubmodule() {
       const embed = extractYouTubeEmbedUrl(url);
       if (embed) {
         localStorage.setItem(`far_yt_url_${activeMeditationId}`, url);
-        localStorage.setItem('far_yt_url_global', url);
         if (ytFrame) ytFrame.src = embed;
         if (ytDirectLink) ytDirectLink.href = url;
         if (ytFeedback) {
-          ytFeedback.textContent = '✨ Vídeo actualitzat correctament!';
+          ytFeedback.textContent = '✨ Vídeo actualitzat correctament per a aquesta meditació!';
           ytFeedback.classList.remove('hidden');
           setTimeout(() => ytFeedback.classList.add('hidden'), 3500);
         }
@@ -1407,13 +1430,14 @@ function initGuidedMeditationSubmodule() {
   async function checkMomRecordingStatus() {
     if (!recordStatusBanner) return;
     const blob = await getMomVoiceBlob(activeMeditationId);
+    const medTitle = MEDITATION_SCRIPTS[activeMeditationId] ? MEDITATION_SCRIPTS[activeMeditationId].titleCa : 'aquest conte';
     if (blob) {
-      recordStatusBanner.innerHTML = '💖 <strong>Tens una gravació de la mare guardada per a aquest conte!</strong> Quan facis la meditació, sonarà la teva pròpia veu real.';
+      recordStatusBanner.innerHTML = `💖 <strong>Tens una gravació de la mare guardada per a "${medTitle}"!</strong> Quan facis la meditació, sonarà la teva pròpia veu real.`;
       if (playRecordBtn) playRecordBtn.classList.remove('hidden');
       if (deleteRecordBtn) deleteRecordBtn.classList.remove('hidden');
       if (startRecordBtn) startRecordBtn.textContent = '🔄 Tornar a Gravar la Meva Veu';
     } else {
-      recordStatusBanner.innerHTML = '🌸 <em>Encara no hi ha cap gravació de la mare per a aquest conte.</em> Pots gravar-la quan tinguis un moment tranquil!';
+      recordStatusBanner.innerHTML = `🌸 <em>Encara no hi ha cap gravació de la mare per a "${medTitle}".</em> Pots gravar-la quan tinguis un moment tranquil!`;
       if (playRecordBtn) playRecordBtn.classList.add('hidden');
       if (deleteRecordBtn) deleteRecordBtn.classList.add('hidden');
       if (startRecordBtn) startRecordBtn.textContent = '🔴 Gravar la Meva Veu';
@@ -1545,6 +1569,15 @@ function initGuidedMeditationSubmodule() {
         card.classList.remove('active');
       }
     });
+
+    const medData = MEDITATION_SCRIPTS[activeMeditationId];
+    if (stepTitle && medData) {
+      stepTitle.textContent = `Pas 3: ${activeMeditationLang === 'es' ? medData.titleEs : medData.titleCa}`;
+    }
+    if (visualIcon && medData && medData.icon) {
+      visualIcon.textContent = medData.icon;
+    }
+
     updateYouTubeFrame();
     checkMomRecordingStatus();
   }
@@ -1567,6 +1600,7 @@ function initGuidedMeditationSubmodule() {
       if (id && id !== activeMeditationId) {
         stopCurrentMeditationVoice();
         activeMeditationId = id;
+        localStorage.setItem('far_active_med_id', id);
         updateActiveCard();
         renderMeditationScript();
         if (window.calmingAudio) {
@@ -1587,6 +1621,7 @@ function initGuidedMeditationSubmodule() {
         activeMeditationLang = 'es';
         localStorage.setItem('far_med_lang', 'es');
         updateLangButtons();
+        updateActiveCard();
         renderMeditationScript();
       }
     });
@@ -1599,6 +1634,7 @@ function initGuidedMeditationSubmodule() {
         activeMeditationLang = 'ca';
         localStorage.setItem('far_med_lang', 'ca');
         updateLangButtons();
+        updateActiveCard();
         renderMeditationScript();
       }
     });
@@ -1606,6 +1642,7 @@ function initGuidedMeditationSubmodule() {
 
   function stepMeditationSilently() {
     const medData = MEDITATION_SCRIPTS[activeMeditationId];
+    if (!medData) return;
     const phrases = activeMeditationLang === 'es' ? medData.es : medData.ca;
 
     if (!isMeditationRunning || meditationUtteranceIndex >= phrases.length) {
@@ -1631,7 +1668,7 @@ function initGuidedMeditationSubmodule() {
       }
     });
 
-    if (progressText) {
+    if (progressText && currentMedMode !== 'youtube') {
       progressText.textContent = activeMeditationLang === 'es'
         ? `Paso ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira hondo y relaja tu cuerpo...`
         : `Pas ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira fondo i relaxa el teu cos...`;
@@ -1670,42 +1707,48 @@ function initGuidedMeditationSubmodule() {
     const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
     if (voiceIndicator) voiceIndicator.classList.remove('hidden');
 
-    // Mantenir o posar en marxa la música suau de meditació i els sons de natura segons la temàtica
+    // 1. Iniciar INMEDIATAMENT la música suau de meditació segons la temàtica triada
     if (window.calmingAudio) {
-      if (typeof window.calmingAudio.applyMeditationTheme === 'function') {
-        window.calmingAudio.applyMeditationTheme(activeMeditationId);
-      } else if (typeof window.calmingAudio.playMeditationTrack === 'function') {
-        window.calmingAudio.playMeditationTrack();
-      } else {
-        if (!window.calmingAudio.isPlaying) window.calmingAudio.togglePlay();
-        window.calmingAudio.setVolume(0.85);
-      }
+      window.calmingAudio.applyMeditationTheme(activeMeditationId);
       syncNaturePills();
     }
 
+    // 2. Gestionar segons el mode
     if (currentMedMode === 'youtube') {
       const vidCont = document.getElementById('meditationVideoContainer');
       if (vidCont) vidCont.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      
+      // Intentar reproduir al reproductor per si l'entorn ho permet
       playYouTubeVideo();
+
+      if (progressText) {
+        progressText.innerHTML = activeMeditationLang === 'es'
+          ? '🎶 <strong>Música iniciada.</strong> Si tu móvil no reproduce el vídeo automáticamente, <em>¡toca la pantalla del vídeo arriba para oír la voz de YouTube!</em>'
+          : '🎶 <strong>Música dolça iniciada.</strong> Si el mòbil no arrenca el vídeo sol, <em>¡toca la pantalla del vídeo a dalt per sentir la veu de YouTube!</em>';
+      }
+
       stepMeditationSilently();
     } else if (currentMedMode === 'recorder') {
       const blob = await getMomVoiceBlob(activeMeditationId);
       if (blob) {
-        if (window.calmingAudio) window.calmingAudio.setVolume(0.35);
+        if (window.calmingAudio) window.calmingAudio.setVolume(0.40);
         const url = URL.createObjectURL(blob);
         momAudioInstance = new Audio(url);
-        momAudioInstance.play();
+        momAudioInstance.play().catch(e => {
+          console.log('Error reproduint veu de mare:', e);
+        });
         momAudioInstance.onended = () => {
-          finishMeditation();
+          if (isMeditationRunning) finishMeditation();
         };
         stepMeditationSilently();
       } else {
-        alert('Encara no has gravat la teva veu per a aquest conte. Pots prémer el botó vermell "Gravar la Meva Veu" o canviar al mode "Veu Humana Real (Vídeo)"!');
-        stopCurrentMeditationVoice();
-        return;
+        if (progressText) {
+          progressText.innerHTML = '🌸 <em>Música dolça iniciada! Encara no has gravat la teva veu per a aquest conte; llegeix-li tu mateixa amb amor o canvia a Vídeo!</em>';
+        }
+        stepMeditationSilently();
       }
     } else {
-      // Mode 'music-only': Només música relaxant i frases en pantalla que la mare llegeix
+      // Mode 'music-only'
       stepMeditationSilently();
     }
   }
@@ -1771,6 +1814,33 @@ function initGuidedMeditationSubmodule() {
       }
     });
   });
+
+  // Botó d'emergència per actualitzar l'aplicació i netejar memòria cau
+  const forceUpdateBtn = document.getElementById('forceUpdateAppBtn');
+  if (forceUpdateBtn) {
+    forceUpdateBtn.addEventListener('click', async () => {
+      if (confirm('Vols recarregar l\'aplicació amb l\'última versió neta (v2.1.0)?')) {
+        if ('serviceWorker' in navigator) {
+          try {
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            for (let reg of registrations) {
+              await reg.unregister();
+            }
+          } catch(e) {}
+        }
+        if ('caches' in window) {
+          try {
+            const keys = await caches.keys();
+            for (let key of keys) {
+              await caches.delete(key);
+            }
+          } catch(e) {}
+        }
+        localStorage.removeItem('far_med_mode');
+        window.location.reload(true);
+      }
+    });
+  }
 
   setMeditationMode(currentMedMode);
   updateActiveCard();
