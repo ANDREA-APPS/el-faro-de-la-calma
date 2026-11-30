@@ -2387,6 +2387,248 @@ body {
   box-shadow: 0 2px 10px rgba(114, 239, 221, 0.4);
 }
 
+/* Selector de Modes de Guia (Sense Veu de Robot) */
+.med-mode-selector-wrap {
+  margin-bottom: 14px;
+}
+
+.med-mode-title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffe6a7;
+  margin-bottom: 8px;
+}
+
+.meditation-mode-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.med-mode-tab {
+  flex: 1 1 calc(33.333% - 8px);
+  min-width: 140px;
+  background: rgba(19, 33, 62, 0.7);
+  border: 1px solid rgba(114, 239, 221, 0.25);
+  color: #e2eafc;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+}
+
+.med-mode-tab:hover {
+  background: rgba(114, 239, 221, 0.15);
+  border-color: rgba(114, 239, 221, 0.5);
+}
+
+.med-mode-tab.active {
+  background: linear-gradient(135deg, #ffd166, #ff9f1c);
+  color: #0b111e;
+  border-color: #ffd166;
+  box-shadow: 0 4px 15px rgba(255, 209, 102, 0.35);
+}
+
+.med-mode-panel {
+  margin-bottom: 16px;
+  animation: fadeIn 0.3s ease;
+}
+
+/* 1. Reproductor de Vídeo / Veu Humana Real */
+.human-audio-player-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(114, 239, 221, 0.3);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 ratio */
+  height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #000;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.video-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.youtube-custom-link-box {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.yt-link-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--teal-calm);
+  margin-bottom: 6px;
+}
+
+.yt-link-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.yt-link-input-row input {
+  flex: 1;
+  background: rgba(11, 17, 30, 0.8);
+  border: 1px solid rgba(114, 239, 221, 0.3);
+  color: #ffffff;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.yt-link-input-row button {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.yt-feedback {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  color: #72efdd;
+}
+
+/* 2. Racó de Gravació de la Mare */
+.mom-recorder-box {
+  background: rgba(30, 20, 48, 0.7);
+  border: 1px solid rgba(255, 159, 166, 0.35);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.recorder-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.recorder-icon {
+  font-size: 1.8rem;
+}
+
+.recorder-header h4 {
+  font-size: 1rem;
+  color: #ff9fa6;
+  margin-bottom: 2px;
+}
+
+.recorder-sub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.35;
+}
+
+.recorder-status-banner {
+  background: rgba(11, 17, 30, 0.6);
+  border-left: 3px solid #ffd166;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  color: #ffe6a7;
+  margin-bottom: 12px;
+}
+
+.recorder-controls-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.recorder-btn {
+  border: none;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.recorder-btn.record {
+  background: #ff5964;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 89, 100, 0.4);
+}
+
+.recorder-btn.record:hover {
+  transform: scale(1.03);
+}
+
+.recorder-btn.stop {
+  background: #ff9fa6;
+  color: #0b111e;
+  animation: medPulse 1.2s infinite ease-in-out;
+}
+
+.recorder-btn.play {
+  background: linear-gradient(135deg, #72efdd, #48cae4);
+  color: #0b111e;
+}
+
+.recorder-btn.delete {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ff9fa6;
+  border: 1px solid rgba(255, 89, 100, 0.3);
+}
+
+.record-feedback {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: #ffd166;
+}
+
+/* 3. Mode Guia de la Mare (Només Música) */
+.music-only-box {
+  background: rgba(19, 33, 62, 0.6);
+  border: 1px solid rgba(114, 239, 221, 0.3);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.music-only-banner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.music-only-icon {
+  font-size: 1.8rem;
+}
+
+.music-only-banner h4 {
+  font-size: 0.98rem;
+  color: #72efdd;
+  margin-bottom: 3px;
+}
+
+.music-only-banner p {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.45;
+}
+
 /* Botons de reproducció de meditació */
 .med-controls-row {
   display: flex;

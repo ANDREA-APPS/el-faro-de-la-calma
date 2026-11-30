@@ -12,7 +12,7 @@ class CalmingAudioEngine {
     this.masterGain = null;
     this.melodyTimer = null;
     this.padOscs = [];
-    this.volume = 0.55;
+    this.volume = 0.85;
     this.stepIndex = 0;
     this.sleepTimerTimeout = null;
     this.sleepTimerMinutes = 0;
@@ -220,7 +220,7 @@ class CalmingAudioEngine {
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.045, this.ctx.currentTime + 2.0);
+    gain.gain.linearRampToValueAtTime(0.07, this.ctx.currentTime + 2.0);
 
     src.connect(filter);
     filter.connect(gain);
@@ -265,7 +265,7 @@ class CalmingAudioEngine {
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.038, this.ctx.currentTime + 2.0);
+    gain.gain.linearRampToValueAtTime(0.065, this.ctx.currentTime + 2.0);
 
     src.connect(filter1);
     src.connect(filter2);
@@ -284,29 +284,7 @@ class CalmingAudioEngine {
    */
   startCrickets() {
     this.stopNatureSound('crickets');
-    this.initContext();
-
-    const osc = this.ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(4350, this.ctx.currentTime);
-
-    const mod = this.ctx.createOscillator();
-    mod.frequency.setValueAtTime(3.6, this.ctx.currentTime);
-    const modGain = this.ctx.createGain();
-    modGain.gain.setValueAtTime(0.015, this.ctx.currentTime);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.018, this.ctx.currentTime + 2.5);
-
-    mod.connect(osc.frequency);
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-
-    osc.start();
-    mod.start();
-
-    this.natureNodes.crickets = { osc, mod, gain };
+    // Desactivat per petició: els grills resultaven molests per conciliar el son.
   }
 
   /**
@@ -332,7 +310,7 @@ class CalmingAudioEngine {
 
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.04, this.ctx.currentTime + 1.5);
+    gain.gain.linearRampToValueAtTime(0.065, this.ctx.currentTime + 1.5);
 
     src.connect(highpass);
     highpass.connect(filter);
@@ -388,17 +366,16 @@ class CalmingAudioEngine {
       // 1. Melodia pentatònica de fusta i bosc
       const idx = this.tracks.findIndex(t => t.id === 'bosc_magic');
       this.playTrack(idx !== -1 ? idx : 0);
-      this.setVolume(0.32);
+      this.setVolume(0.85);
 
-      // 2. Activar simultàniament sons autèntics del bosc: Brisa, Rierol i Grills suaus
+      // 2. Activar sons relaxants i suaus del bosc: Brisa i Rierol suau d'aigua (sense grills molests)
       this.startWind();
       this.startRiver();
-      this.startCrickets();
     } else if (medId === 'cloud') {
       // Melodia mecedora de núvol
       const idx = this.tracks.findIndex(t => t.id === 'meditacio_profunda');
       this.playTrack(idx !== -1 ? idx : 0);
-      this.setVolume(0.35);
+      this.setVolume(0.85);
 
       // Brisa suau del cel
       this.startWind();
@@ -406,7 +383,7 @@ class CalmingAudioEngine {
       // Campanetes de pau
       const idx = this.tracks.findIndex(t => t.id === 'campanes_pau');
       this.playTrack(idx !== -1 ? idx : 0);
-      this.setVolume(0.35);
+      this.setVolume(0.85);
 
       // Brisa suau
       this.startWind();
@@ -432,7 +409,7 @@ class CalmingAudioEngine {
       filter.frequency.setValueAtTime(260, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.02, now + 2.5); // Entrada molt suau
+      gain.gain.linearRampToValueAtTime(0.045, now + 2.5); // Entrada suau i càlida
 
       osc.connect(filter);
       filter.connect(gain);
@@ -474,8 +451,8 @@ class CalmingAudioEngine {
 
     // Envolupant acústic suau: atac ràpid i ressonància càlida
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.055, now + 0.035);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+    gain.gain.linearRampToValueAtTime(0.095, now + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
 
     // Ressonància dolça subtil
     const overtone = this.ctx.createOscillator();
@@ -484,8 +461,8 @@ class CalmingAudioEngine {
     overtone.frequency.setValueAtTime(freq * 2, now);
 
     overGain.gain.setValueAtTime(0.0001, now);
-    overGain.gain.linearRampToValueAtTime(0.012, now + 0.03);
-    overGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+    overGain.gain.linearRampToValueAtTime(0.024, now + 0.03);
+    overGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
@@ -496,8 +473,8 @@ class CalmingAudioEngine {
     osc.start(now);
     overtone.start(now);
 
-    osc.stop(now + 2.7);
-    overtone.stop(now + 1.2);
+    osc.stop(now + 2.9);
+    overtone.stop(now + 1.3);
   }
 
   /**
@@ -511,7 +488,7 @@ class CalmingAudioEngine {
     } else {
       this.playTrack(0);
     }
-    this.setVolume(0.35); // Volum suau per acompanyar la veu
+    this.setVolume(0.85); // Volum musical present i reconfortant
   }
 
   /**

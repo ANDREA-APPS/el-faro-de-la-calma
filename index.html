@@ -262,6 +262,85 @@
                 </div>
               </div>
 
+              <!-- Selector de Mode de Guia (Sense Veu de Robot) -->
+              <div class="med-mode-selector-wrap">
+                <span class="med-mode-title">🌟 Com voleu fer la meditació aquesta nit? (Sense veus de robot):</span>
+                <div class="meditation-mode-tabs">
+                  <button type="button" class="med-mode-tab active" data-mode="youtube">
+                    🎬 Veu Humana Real (Vídeo)
+                  </button>
+                  <button type="button" class="med-mode-tab" data-mode="recorder">
+                    🎙️ La Meva Veu de Mare (Gravació)
+                  </button>
+                  <button type="button" class="med-mode-tab" data-mode="music-only">
+                    📖 Guia de la Mare amb Música
+                  </button>
+                </div>
+              </div>
+
+              <!-- Panell 1: Reproductor de YouTube de Veu Humana Real -->
+              <div class="human-audio-player-box med-mode-panel active" id="youtubePlayerCard">
+                <div class="video-container" id="meditationVideoContainer">
+                  <iframe id="meditationYoutubeFrame" 
+                          src="https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0" 
+                          title="Meditació Guiada Infantil Real" 
+                          frameborder="0" 
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                          allowfullscreen>
+                  </iframe>
+                </div>
+                <div class="youtube-custom-link-box">
+                  <span class="yt-link-label">🔗 Tens un altre enllaç de YouTube o conte preferit?</span>
+                  <div class="yt-link-input-row">
+                    <input type="text" id="customYoutubeInput" placeholder="Enganxa aquí l'enllaç de YouTube..." value="https://youtu.be/fRL0_96qcUs">
+                    <button type="button" id="saveYoutubeBtn" class="action-btn">Carregar Vídeo 🎬</button>
+                  </div>
+                  <span id="youtubeUrlFeedback" class="yt-feedback hidden">✨ Vídeo actualitzat correctament!</span>
+                </div>
+              </div>
+
+              <!-- Panell 2: Racó de Gravació de la Mare -->
+              <div class="mom-recorder-box med-mode-panel hidden" id="momRecorderCard">
+                <div class="recorder-header">
+                  <span class="recorder-icon">🎙️💖</span>
+                  <div>
+                    <h4>El teu Refugi de Veu (Veu Real de la Mare)</h4>
+                    <p class="recorder-sub">Grava amb el teu mòbil quan tinguis un moment tranquil. Cap veu al món tranquil·litza més l'Eric que la teva!</p>
+                  </div>
+                </div>
+
+                <div class="recorder-status-banner" id="momRecordingStatusBanner">
+                  <span id="momRecordingStatusText">Carregant estat de la gravació...</span>
+                </div>
+
+                <div class="recorder-controls-row">
+                  <button type="button" id="startMomRecordBtn" class="recorder-btn record">
+                    🔴 Gravar la Meva Veu
+                  </button>
+                  <button type="button" id="stopMomRecordBtn" class="recorder-btn stop hidden">
+                    ⏹️ Aturar Gravació (<span id="recordTimer">00:00</span>)
+                  </button>
+                  <button type="button" id="playMomRecordBtn" class="recorder-btn play hidden">
+                    ▶️ Escoltar la Meva Veu
+                  </button>
+                  <button type="button" id="deleteMomRecordBtn" class="recorder-btn delete hidden" title="Esborrar per gravar-ne una altra">
+                    🗑️ Esborrar
+                  </button>
+                </div>
+                <div id="momRecordFeedback" class="record-feedback hidden"></div>
+              </div>
+
+              <!-- Panell 3: Mode Guia de la Mare (Només Música i Lectura Amorosa) -->
+              <div class="music-only-box med-mode-panel hidden" id="musicOnlyCard">
+                <div class="music-only-banner">
+                  <span class="music-only-icon">📖✨</span>
+                  <div>
+                    <h4>Sense Veu Artificial: Tu Ets el Seu Port Segur</h4>
+                    <p>La música de bressol i els sons del bosc sonaran suaument de fons. Tu només has de llegir les frases que s'il·luminen en pantalla al seu ritme, donant-li la mà o acaronant-li el cap.</p>
+                  </div>
+                </div>
+              </div>
+
               <!-- Botons de Control de Meditació -->
               <div class="voice-guide-wrap">
                 <div class="med-controls-row">
@@ -293,9 +372,6 @@
                   </button>
                   <button type="button" class="nature-pill" data-nature="river">
                     <span class="pill-icon">💧</span> <span>Rierol d'Aigua</span>
-                  </button>
-                  <button type="button" class="nature-pill" data-nature="crickets">
-                    <span class="pill-icon">🦗</span> <span>Grills de Nit</span>
                   </button>
                   <button type="button" class="nature-pill" data-nature="rain">
                     <span class="pill-icon">🌧️</span> <span>Pluja Suau</span>

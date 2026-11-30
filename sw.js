@@ -1,4 +1,4 @@
-const CACHE_NAME = 'el-faro-calma-v1.1.0';
+const CACHE_NAME = 'el-faro-calma-v1.1.4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

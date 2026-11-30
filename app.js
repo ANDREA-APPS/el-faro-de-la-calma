@@ -46,10 +46,24 @@ document.addEventListener('DOMContentLoaded', () => {
    ============================================================ */
 let cachedVoices = [];
 let activeSpeakingBtn = null;
+let selectedVoiceName = localStorage.getItem('far_chosen_voice') || null;
+
+function isMaleVoice(voice) {
+  if (!voice) return false;
+  const name = voice.name.toLowerCase();
+  return /(jordi|jorge|pau|enrique|david|manuel|diego|carlos|alvaro|miguel|male|hombre|masculino|guy)/i.test(name);
+}
+
+function isSweetFemaleVoice(voice) {
+  if (!voice) return false;
+  const name = voice.name.toLowerCase();
+  return /(montserrat|carme|joana|nuria|núria|laura|mònica|monica|helena|elena|lucia|lucía|carmen|paulina|paloma|alba|soledad|rosa|isabel|victoria|mar|ona|female|natural|neural|premium|charlotte)/i.test(name) && !isMaleVoice(voice);
+}
 
 function refreshVoices() {
   if ('speechSynthesis' in window) {
     cachedVoices = window.speechSynthesis.getVoices();
+    updateVoiceSelectorDropdown();
   }
 }
 
@@ -58,22 +72,169 @@ if ('speechSynthesis' in window) {
   refreshVoices();
 }
 
-function getBestVoice() {
+function getBestVoice(preferLang = 'ca') {
   if (!('speechSynthesis' in window)) return null;
   if (!cachedVoices.length) refreshVoices();
   const voices = cachedVoices;
   if (!voices || !voices.length) return null;
 
-  // 1. Cercar primer veus catalanes nactives de qualitat (Android: "Catalan", "ca-es"; iOS: "Montserrat", "Jordi")
-  const caVoice = voices.find(v => 
-    v.lang.toLowerCase().startsWith('ca') || 
-    /catal|montserrat|jordi/i.test(v.name)
-  );
-  if (caVoice) return caVoice;
+  // 1. Si la mare ha triat manualment una veu que existeix al dispositiu, mantenir-la
+  if (selectedVoiceName) {
+    const chosen = voices.find(v => v.name === selectedVoiceName);
+    if (chosen) return chosen;
+  }
 
-  // 2. Si el dispositiu no té català instal·lat, fer servir veu en castellà suau
-  const esVoice = voices.find(v => v.lang === 'es-ES' || v.lang === 'es_ES');
-  return esVoice || voices.find(v => v.lang.startsWith('es')) || voices[0] || null;
+  // 2. Si es demana català (idioma principal de l'app):
+  if (preferLang === 'ca') {
+    // a) Veu catalana dolça i femenina detectada
+    const caSweet = voices.find(v => 
+      (v.lang.toLowerCase().startsWith('ca') || /catal/i.test(v.name)) && 
+      isSweetFemaleVoice(v)
+    );
+    if (caSweet) return caSweet;
+
+    // b) Qualsevol veu catalana que no sigui masculina
+    const caNonMale = voices.find(v => 
+      (v.lang.toLowerCase().startsWith('ca') || /catal/i.test(v.name)) && 
+      !isMaleVoice(v)
+    );
+    if (caNonMale) return caNonMale;
+
+    // c) Qualsevol veu catalana existent
+    const caAny = voices.find(v => 
+      v.lang.toLowerCase().startsWith('ca') || /catal/i.test(v.name)
+    );
+    if (caAny) return caAny;
+
+    // d) Si el dispositiu no té català, cercar veu materna dolça en espanyol
+    const esSweet = voices.find(v => 
+      v.lang.toLowerCase().startsWith('es') && 
+      isSweetFemaleVoice(v)
+    );
+    if (esSweet) return esSweet;
+
+    const esNonMale = voices.find(v => 
+      v.lang.toLowerCase().startsWith('es') && 
+      !isMaleVoice(v)
+    );
+    if (esNonMale) return esNonMale;
+  }
+
+  // 3. Si es demana espanyol específicament:
+  if (preferLang === 'es') {
+    const esSweet = voices.find(v => 
+      v.lang.toLowerCase().startsWith('es') && 
+      isSweetFemaleVoice(v)
+    );
+    if (esSweet) return esSweet;
+
+    const esNonMale = voices.find(v => 
+      v.lang.toLowerCase().startsWith('es') && 
+      !isMaleVoice(v)
+    );
+    if (esNonMale) return esNonMale;
+
+    const esAny = voices.find(v => v.lang.toLowerCase().startsWith('es'));
+    if (esAny) return esAny;
+  }
+
+  return voices[0] || null;
+}
+
+function updateVoiceSelectorDropdown() {
+  const select = document.getElementById('deviceVoiceSelect');
+  if (!select) return;
+  if (!('speechSynthesis' in window)) {
+    select.innerHTML = '<option value="">Síntesi de veu no disponible</option>';
+    return;
+  }
+
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || !voices.length) {
+    select.innerHTML = '<option value="">Carregant veus del dispositiu...</option>';
+    return;
+  }
+
+  let available = voices.filter(v => v.lang.toLowerCase().startsWith('ca') || v.lang.toLowerCase().startsWith('es'));
+  if (!available.length) available = voices;
+
+  available.sort((a, b) => {
+    const aSweet = isSweetFemaleVoice(a) ? 1 : 0;
+    const bSweet = isSweetFemaleVoice(b) ? 1 : 0;
+    if (bSweet !== aSweet) return bSweet - aSweet;
+    const aMale = isMaleVoice(a) ? 1 : 0;
+    const bMale = isMaleVoice(b) ? 1 : 0;
+    return aMale - bMale;
+  });
+
+  const bestDefault = getBestVoice(localStorage.getItem('far_med_lang') || 'ca');
+  const activeName = selectedVoiceName || (bestDefault ? bestDefault.name : '');
+
+  select.innerHTML = '';
+  available.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    const isSweet = isSweetFemaleVoice(v);
+    const langBadge = v.lang.toLowerCase().startsWith('ca') ? 'Català' : (v.lang.toLowerCase().startsWith('es') ? 'Español' : v.lang);
+    opt.textContent = `${isSweet ? '🌸 ' : '🔹 '}${v.name} (${langBadge}${isSweet ? ' - Dolça' : ''})`;
+    if (v.name === activeName) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  });
+}
+
+function initVoiceSelectorUI() {
+  const select = document.getElementById('deviceVoiceSelect');
+  const testBtn = document.getElementById('testVoiceBtn');
+  if (!select) return;
+
+  updateVoiceSelectorDropdown();
+
+  select.addEventListener('change', (e) => {
+    selectedVoiceName = e.target.value;
+    localStorage.setItem('far_chosen_voice', selectedVoiceName);
+    stopAllSpeech();
+  });
+
+  if (testBtn) {
+    testBtn.addEventListener('click', () => {
+      if (window.speechSynthesis && window.speechSynthesis.speaking && testBtn.classList.contains('speaking')) {
+        stopAllSpeech();
+        testBtn.classList.remove('speaking');
+        testBtn.innerHTML = '▶️ Prova';
+        return;
+      }
+
+      stopAllSpeech();
+      const currentVoice = getBestVoice(localStorage.getItem('far_med_lang') || 'ca');
+      const isEs = currentVoice && currentVoice.lang.toLowerCase().startsWith('es');
+      const sampleText = isEs
+        ? 'Hola Eric, cariño. Esta es mi voz dulce y tranquila. Te acompañaré a relajarte y tener unos sueños maravillosos.'
+        : 'Hola Eric, carinyet. Aquesta és la meva veu dolça i tranquil·la. T\'acompanyaré a relaxar-te i tenir uns somnis màgics.';
+
+      const utterance = new SpeechSynthesisUtterance(sampleText);
+      if (currentVoice) utterance.voice = currentVoice;
+      utterance.lang = currentVoice ? currentVoice.lang : 'ca-ES';
+      utterance.rate = 0.73;
+      utterance.pitch = 1.15; // To dolç i càlid matern
+      utterance.volume = 0.42; // Volum calmat
+
+      testBtn.classList.add('speaking');
+      testBtn.innerHTML = '⏹️ Aturar';
+
+      utterance.onend = () => {
+        testBtn.classList.remove('speaking');
+        testBtn.innerHTML = '▶️ Prova';
+      };
+      utterance.onerror = () => {
+        testBtn.classList.remove('speaking');
+        testBtn.innerHTML = '▶️ Prova';
+      };
+
+      window.speechSynthesis.speak(utterance);
+    });
+  }
 }
 
 function cleanTextForSpeech(text) {
@@ -94,6 +255,11 @@ function stopAllSpeech() {
     activeSpeakingBtn.classList.remove('speaking');
     activeSpeakingBtn = null;
   }
+  const testBtn = document.getElementById('testVoiceBtn');
+  if (testBtn && testBtn.classList.contains('speaking')) {
+    testBtn.classList.remove('speaking');
+    testBtn.innerHTML = '▶️ Prova';
+  }
 }
 
 function speakTextCalmly(rawText, onEnd, btnElement) {
@@ -110,12 +276,12 @@ function speakTextCalmly(rawText, onEnd, btnElement) {
 
   const text = cleanTextForSpeech(rawText);
   const utterance = new SpeechSynthesisUtterance(text);
-  const voice = getBestVoice();
+  const voice = getBestVoice('ca');
   if (voice) utterance.voice = voice;
   utterance.lang = voice ? voice.lang : 'ca-ES';
-  utterance.rate = 0.79; // Ritme relaxat i clar per a un infant
-  utterance.pitch = 0.96; // To càlid i suau
-  utterance.volume = 0.70; // Volum calmat, mai estrepitosament alt
+  utterance.rate = 0.74; // Ritme pausat i clar per a un infant
+  utterance.pitch = 1.14; // To dolç i càlid matern (evita la gravetat robòtica)
+  utterance.volume = 0.42; // Volum suau i calmat per no tapar la música ni sobresaltar
 
   if (btnElement) {
     activeSpeakingBtn = btnElement;
@@ -412,7 +578,7 @@ const MEDITATION_SCRIPTS = {
       "Siente cómo tu cuerpo se afloja sobre el colchón... suelto, calentito y en calma.",
       "Vamos a respirar juntos muy despacio... Toma aire suave por la nariz, imaginando que hueles una flor dulce...",
       "Y suelta el aire por la boca muy lento, como si soplaras una pequeña vela sin querer apagarla...",
-      "Muy bien... Otra vez. Respira hondo inflando la tripita como un globo suave...",
+      "Muy bien... Otra vez. Respira hondo inflando la barriga como un globo suave...",
       "Y suelta el aire despacito, dejando marchar todo el cansancio del día... Eso es... qué bien se siente.",
       "Imagina ahora que por la ventana entra volando una nube suave y esponjosa, hecha de puro algodón de azúcar blanco y brillante.",
       "Esta nube mágica se coloca justo al lado de tu cama... es suave, tibia y acogedora.",
@@ -421,13 +587,13 @@ const MEDITATION_SCRIPTS = {
       "Te eleva hacia el cielo de noche, donde brillan miles de estrellas amables que te sonríen y te saludan.",
       "Una estrella muy brillante y especial se acerca a tu nube... Es tu estrella guardiana.",
       "Tu estrella derrama sobre ti una lluvia de polvito de luz dorada, suave y calentito como una caricia.",
-      "Este polvillo mágico toca tu cabeza y tu frente... y todos los pensamientos se vuelven serenos y dulces.",
-      "Toca tus párpados... y se vuelven tan pesados, tan relajados... que ya no quieren abrirse.",
-      "Toca tu boca y tus mejillas... dibujando una sonrisa tranquila y en paz.",
-      "El polvillo de estrellas baja por tu cuello y tus hombros... dejándolos completamente sueltos y descansados.",
-      "Pasa por tus brazos, tus manos y la yema de tus dedos... pesados como gelatina sobre la nube.",
-      "Baja por tu tripita, que sube y baja al ritmo suave de tu respiración... calma... paz...",
-      "Y acaricia tus piernas, tus rodillas y tus pies... hasta los deditos... Todo tu cuerpo está flotando en puro descanso.",
+      "Este polvillo mágico acaricia primero la punta de tus pies y tus deditos... que se aflojan y se quedan calentitos y descansados.",
+      "Sube suavemente por tus tobillos, tus piernas y tus rodillas... se vuelven pesadas, blanditas y flojas sobre la nube.",
+      "La luz tibia acaricia tu barriga y tu pecho... que suben y bajan al compás lento de tu respiración... calma... paz...",
+      "Pasa por tus hombros y baja por tus brazos hasta la palma de tus manos y la punta de tus dedos... sueltos y descansados como muñecos de trapo.",
+      "Llega a tu cuello y a tu mandíbula... aflojando la boca y dibujando una pequeña sonrisa serena.",
+      "Acaricia tus mejillas, tus párpados pesados que se cierran con dulzura... y tu frente... dejando tu cabecita llena de paz y estrellas.",
+      "Todo tu cuerpo está flotando en puro descanso, desde los pies hasta la coronilla.",
       "La nube de algodón te arropa con una mantita mágica de estrellas y te mece en silencio.",
       "Aquí estás totalmente protegido. Mamá está a tu lado, cuidándote con todo su amor.",
       "No hay nada más que hacer... solo respirar... y dejarte llevar por el sueño.",
@@ -438,7 +604,7 @@ const MEDITATION_SCRIPTS = {
       "Sent com el teu cos s'afluixa sobre el matalàs... relaxat, calentet i en calma.",
       "Respirem plegats molt a poc a poc... Agafa aire suau pel nas, imaginant que sents l'olor d'una flor dolça...",
       "I treu l'aire per la boca molt lentament, com si bufessis una espelmeta sense voler apagar-la...",
-      "Molt bé... Una altra vegada. Respira fondo inflant la panxeta com un globus suau...",
+      "Molt bé... Una altra vegada. Respira fondo inflant la panxa com un globus suau...",
       "I treu l'aire a poc a poc, deixant marxar tot el cansament del dia... Així és... que bé que s'està.",
       "Imagina ara que per la finestra entra volant un núvol suau i esponjós, fet de pur cotó de sucre blanc i brillant.",
       "Aquest núvol màgic es col·loca al costat del teu llit... és tou, tebi i acollidor.",
@@ -447,13 +613,13 @@ const MEDITATION_SCRIPTS = {
       "T'eleva cap al cel de nit, on brillen milers d'estels amables que et somriuen i et saluden.",
       "Un estel molt brillant i especial s'apropa al teu núvol... És el teu estel guardià.",
       "El teu estel deixa caure sobre teu una pluja de polsim de llum daurada, suau i calentó com una carícia.",
-      "Aquest polsim màgic toca el teu cap i el teu front... i tots els pensaments es tornen serens i dolços.",
-      "Toca les teves parpelles... i es tornen tan pesades, tan relaxades... que ja no es volen obrir.",
-      "Toca la teva boca i les teves galtes... dibuixant un somriure tranquil i en pau.",
-      "El polsim d'estels baixa pel teu coll i les teves espatlles... deixant-los completament descansats.",
-      "Passa pels teus braços, les teves mans i les puntes dels dits... feixucs com gelatina sobre el núvol.",
-      "Baixa per la teva panxa, que puja i baixa al ritme suau de la teva respiració... calma... pau...",
-      "I acaricia les teves cames, els teus genolls i els teus peus... fins als ditets... Tot el teu cos està flotant en pur descans.",
+      "Aquest polsim màgic acaricia primer la punta dels teus peus i els teus ditets... que s'afluixen i es queden calentets i descansats.",
+      "Puja suaument pels teus turmells, les teves cames i els teus genolls... les cames es tornen feixugues, toves i relaxades sobre el núvol.",
+      "La llum tèbia acaricia la teva panxa i el teu pit... que pugen i baixen al compàs lent de la teva respiració... calma... pau...",
+      "Passa per les teves espatlles i baixa pels braços fins al palmell de les mans i la punta dels dits... tous com ninos de drap.",
+      "Arriba al teu coll i a la teva mandíbula... afluixant la boca i dibuixant un petit somriure serè.",
+      "Acaricia les teves galtes, les teves parpelles feixugues que es tanquen amb dolçor... i el teu front... deixant el teu cap ple de pau i d'estels.",
+      "Tot el teu cos està flotant en pur descans, des dels peus fins al cap.",
       "El núvol de cotó t'arropa amb una manteta màgica d'estels i et bressola en silenci.",
       "Aquí estàs totalment protegit. La mare és al teu costat, cuidant-te amb tot el seu amor.",
       "No hi ha res més a fer... només respirar... i deixar-te portar pel son.",
@@ -559,6 +725,93 @@ const MEDITATION_SCRIPTS = {
     ]
   }
 };
+
+/* --- BASE DE DADES INDEXEDDB PER A LA VEU REAL DE LA MARE --- */
+const MOM_VOICE_DB = 'EricCalmVoiceDB';
+const MOM_VOICE_STORE = 'moms_recordings';
+
+function openMomVoiceDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) {
+      resolve(null);
+      return;
+    }
+    const req = indexedDB.open(MOM_VOICE_DB, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(MOM_VOICE_STORE)) {
+        db.createObjectStore(MOM_VOICE_STORE, { keyPath: 'medId' });
+      }
+    };
+    req.onsuccess = (e) => resolve(e.target.result);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function saveMomVoiceBlob(medId, blob) {
+  try {
+    const db = await openMomVoiceDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      const tx = db.transaction(MOM_VOICE_STORE, 'readwrite');
+      const store = tx.objectStore(MOM_VOICE_STORE);
+      store.put({ medId, blob, date: Date.now() });
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch(e) {
+    return false;
+  }
+}
+
+async function getMomVoiceBlob(medId) {
+  try {
+    const db = await openMomVoiceDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      const tx = db.transaction(MOM_VOICE_STORE, 'readonly');
+      const store = tx.objectStore(MOM_VOICE_STORE);
+      const req = store.get(medId);
+      req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+      req.onerror = () => resolve(null);
+    });
+  } catch(e) {
+    return null;
+  }
+}
+
+async function deleteMomVoiceBlob(medId) {
+  try {
+    const db = await openMomVoiceDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      const tx = db.transaction(MOM_VOICE_STORE, 'readwrite');
+      const store = tx.objectStore(MOM_VOICE_STORE);
+      store.delete(medId);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    });
+  } catch(e) {
+    return false;
+  }
+}
+
+const DEFAULT_MEDITATION_YOUTUBE = {
+  cloud: 'https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0',
+  shield: 'https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0',
+  forest: 'https://www.youtube-nocookie.com/embed/fRL0_96qcUs?enablejsapi=1&rel=0'
+};
+
+function extractYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  if (match && match[2].length === 11) {
+    return `https://www.youtube-nocookie.com/embed/${match[2]}?enablejsapi=1&rel=0`;
+  }
+  if (url.includes('embed/')) return url;
+  return null;
+}
 
 /* --- FUNCIÓ PRINCIPAL DEL RITUAL NOCTURN --- */
 function initNightJourney() {
@@ -988,6 +1241,10 @@ function stopCurrentMeditationVoice() {
     clearTimeout(meditationPauseTimer);
     meditationPauseTimer = null;
   }
+  if (momAudioInstance) {
+    momAudioInstance.pause();
+    momAudioInstance = null;
+  }
   if (window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }
@@ -1015,6 +1272,203 @@ function initGuidedMeditationSubmodule() {
   const progressText = document.getElementById('voiceProgressText');
   const visualIcon = document.getElementById('medVisualIcon');
   const timerPills = document.querySelectorAll('.timer-pills .timer-pill');
+
+  // Elements de Modes
+  const modeTabs = document.querySelectorAll('.med-mode-tab');
+  const modePanels = {
+    youtube: document.getElementById('youtubePlayerCard'),
+    recorder: document.getElementById('momRecorderCard'),
+    'music-only': document.getElementById('musicOnlyCard')
+  };
+
+  // Elements de YouTube
+  const ytFrame = document.getElementById('meditationYoutubeFrame');
+  const ytInput = document.getElementById('customYoutubeInput');
+  const saveYtBtn = document.getElementById('saveYoutubeBtn');
+  const ytFeedback = document.getElementById('youtubeUrlFeedback');
+
+  // Elements de la Gravadora de la Mare
+  const startRecordBtn = document.getElementById('startMomRecordBtn');
+  const stopRecordBtn = document.getElementById('stopMomRecordBtn');
+  const playRecordBtn = document.getElementById('playMomRecordBtn');
+  const deleteRecordBtn = document.getElementById('deleteMomRecordBtn');
+  const recordStatusBanner = document.getElementById('momRecordingStatusText');
+  const recordTimerSpan = document.getElementById('recordTimer');
+  const recordFeedback = document.getElementById('momRecordFeedback');
+
+  function setMeditationMode(mode) {
+    currentMedMode = mode;
+    localStorage.setItem('far_med_mode', mode);
+    modeTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-mode') === mode));
+    Object.keys(modePanels).forEach(k => {
+      if (modePanels[k]) {
+        modePanels[k].classList.toggle('hidden', k !== mode);
+        modePanels[k].classList.toggle('active', k === mode);
+      }
+    });
+
+    const playBtnText = document.getElementById('voiceGuideBtnText');
+    if (playBtnText) {
+      if (mode === 'youtube') playBtnText.textContent = 'Posar Música i Guió del Vídeo';
+      else if (mode === 'recorder') playBtnText.textContent = 'Escoltar la Veu de la Mare amb Música';
+      else playBtnText.textContent = 'Començar Guia de la Mare amb Música';
+    }
+  }
+
+  modeTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const mode = tab.getAttribute('data-mode');
+      if (mode) setMeditationMode(mode);
+    });
+  });
+
+  function updateYouTubeFrame() {
+    if (!ytFrame) return;
+    const custom = localStorage.getItem(`far_yt_url_${activeMeditationId}`) || localStorage.getItem('far_yt_url_global');
+    if (custom) {
+      const embed = extractYouTubeEmbedUrl(custom);
+      if (embed) {
+        ytFrame.src = embed;
+        if (ytInput) ytInput.value = custom;
+        return;
+      }
+    }
+    const def = DEFAULT_MEDITATION_YOUTUBE[activeMeditationId] || DEFAULT_MEDITATION_YOUTUBE.cloud;
+    ytFrame.src = def;
+    if (ytInput) ytInput.value = 'https://youtu.be/fRL0_96qcUs';
+  }
+
+  if (saveYtBtn && ytInput) {
+    saveYtBtn.addEventListener('click', () => {
+      const url = ytInput.value.trim();
+      if (!url) return;
+      const embed = extractYouTubeEmbedUrl(url);
+      if (embed) {
+        localStorage.setItem(`far_yt_url_${activeMeditationId}`, url);
+        localStorage.setItem('far_yt_url_global', url);
+        if (ytFrame) ytFrame.src = embed;
+        if (ytFeedback) {
+          ytFeedback.textContent = '✨ Vídeo actualitzat correctament!';
+          ytFeedback.classList.remove('hidden');
+          setTimeout(() => ytFeedback.classList.add('hidden'), 3500);
+        }
+      } else {
+        alert('Si us plau, enganxa un enllaç vàlid de YouTube.');
+      }
+    });
+  }
+
+  async function checkMomRecordingStatus() {
+    if (!recordStatusBanner) return;
+    const blob = await getMomVoiceBlob(activeMeditationId);
+    if (blob) {
+      recordStatusBanner.innerHTML = '💖 <strong>Tens una gravació de la mare guardada per a aquest conte!</strong> Quan facis la meditació, sonarà la teva pròpia veu real.';
+      if (playRecordBtn) playRecordBtn.classList.remove('hidden');
+      if (deleteRecordBtn) deleteRecordBtn.classList.remove('hidden');
+      if (startRecordBtn) startRecordBtn.textContent = '🔄 Tornar a Gravar la Meva Veu';
+    } else {
+      recordStatusBanner.innerHTML = '🌸 <em>Encara no hi ha cap gravació de la mare per a aquest conte.</em> Pots gravar-la quan tinguis un moment tranquil!';
+      if (playRecordBtn) playRecordBtn.classList.add('hidden');
+      if (deleteRecordBtn) deleteRecordBtn.classList.add('hidden');
+      if (startRecordBtn) startRecordBtn.textContent = '🔴 Gravar la Meva Veu';
+    }
+  }
+
+  if (startRecordBtn) {
+    startRecordBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('El teu navegador no permet l\'enregistrament de micròfon.');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        momAudioChunks = [];
+        momMediaRecorder = new MediaRecorder(stream);
+        momMediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) momAudioChunks.push(e.data);
+        };
+        momMediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(track => track.stop());
+          clearInterval(momRecordTimer);
+          const mime = momMediaRecorder.mimeType || 'audio/webm';
+          const blob = new Blob(momAudioChunks, { type: mime });
+          await saveMomVoiceBlob(activeMeditationId, blob);
+          if (recordFeedback) {
+            recordFeedback.textContent = '✅ Gravació guardada amb èxit! La teva veu dolça està llesta per a l\'Eric.';
+            recordFeedback.classList.remove('hidden');
+            setTimeout(() => recordFeedback.classList.add('hidden'), 4000);
+          }
+          await checkMomRecordingStatus();
+          if (startRecordBtn) startRecordBtn.classList.remove('hidden');
+          if (stopRecordBtn) stopRecordBtn.classList.add('hidden');
+        };
+
+        momMediaRecorder.start(250);
+        momRecordSeconds = 0;
+        if (recordTimerSpan) recordTimerSpan.textContent = '00:00';
+        if (startRecordBtn) startRecordBtn.classList.add('hidden');
+        if (stopRecordBtn) stopRecordBtn.classList.remove('hidden');
+        if (recordStatusBanner) recordStatusBanner.innerHTML = '🔴 <strong>Enregistrant la teva veu...</strong> Parla a poc a poc amb el teu to dolç i tranquil habitual.';
+
+        momRecordTimer = setInterval(() => {
+          momRecordSeconds++;
+          const mins = String(Math.floor(momRecordSeconds / 60)).padStart(2, '0');
+          const secs = String(momRecordSeconds % 60).padStart(2, '0');
+          if (recordTimerSpan) recordTimerSpan.textContent = `${mins}:${secs}`;
+        }, 1000);
+      } catch(err) {
+        alert('No s\'ha pogut accedir al micròfon. Revisa que hagis concedit permisos al navegador.');
+      }
+    });
+  }
+
+  if (stopRecordBtn) {
+    stopRecordBtn.addEventListener('click', () => {
+      if (momMediaRecorder && momMediaRecorder.state !== 'inactive') {
+        momMediaRecorder.stop();
+      }
+    });
+  }
+
+  if (playRecordBtn) {
+    playRecordBtn.addEventListener('click', async () => {
+      if (momAudioInstance && !momAudioInstance.paused) {
+        momAudioInstance.pause();
+        momAudioInstance.currentTime = 0;
+        playRecordBtn.innerHTML = '▶️ Escoltar la Meva Veu';
+        return;
+      }
+      const blob = await getMomVoiceBlob(activeMeditationId);
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      if (momAudioInstance) {
+        momAudioInstance.pause();
+        momAudioInstance = null;
+      }
+      momAudioInstance = new Audio(url);
+      momAudioInstance.play();
+      playRecordBtn.innerHTML = '⏹️ Aturar Reproducció';
+      momAudioInstance.onended = () => {
+        playRecordBtn.innerHTML = '▶️ Escoltar la Meva Veu';
+      };
+      momAudioInstance.onerror = () => {
+        playRecordBtn.innerHTML = '▶️ Escoltar la Meva Veu';
+      };
+    });
+  }
+
+  if (deleteRecordBtn) {
+    deleteRecordBtn.addEventListener('click', async () => {
+      if (confirm('Vols esborrar aquesta gravació per poder-ne fer una de nova?')) {
+        if (momAudioInstance) {
+          momAudioInstance.pause();
+          momAudioInstance = null;
+        }
+        await deleteMomVoiceBlob(activeMeditationId);
+        await checkMomRecordingStatus();
+      }
+    });
+  }
 
   function renderMeditationScript() {
     if (!scriptContainer) return;
@@ -1045,6 +1499,8 @@ function initGuidedMeditationSubmodule() {
         card.classList.remove('active');
       }
     });
+    updateYouTubeFrame();
+    checkMomRecordingStatus();
   }
 
   function updateLangButtons() {
@@ -1102,34 +1558,14 @@ function initGuidedMeditationSubmodule() {
     });
   }
 
-  // Cercar la millor veu segons l'idioma seleccionat (amb especial cura en la qualitat en espanyol)
-  function getMeditationVoice(lang) {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices || !voices.length) return null;
-
-    if (lang === 'es') {
-      // Prioritzar veus naturals i càlides en espanyol (Google, Microsoft Helena, Apple Mónica)
-      const esVoice = voices.find(v => 
-        (v.lang === 'es-ES' || v.lang === 'es_ES') && 
-        /google|helena|mónica|monica|jorge|natural|premium/i.test(v.name)
-      ) || voices.find(v => v.lang === 'es-ES' || v.lang === 'es_ES') || voices.find(v => v.lang.startsWith('es'));
-      return esVoice || voices[0];
-    } else {
-      // Prioritzar català
-      const caVoice = voices.find(v => v.lang.startsWith('ca') || /catal|montserrat|jordi/i.test(v.name));
-      if (caVoice) return caVoice;
-      // Si no hi ha català de qualitat, fer servir la millor veu en espanyol
-      return voices.find(v => v.lang.startsWith('es')) || voices[0];
-    }
-  }
-
-  function speakMeditationStep() {
+  function stepMeditationSilently() {
     const medData = MEDITATION_SCRIPTS[activeMeditationId];
     const phrases = activeMeditationLang === 'es' ? medData.es : medData.ca;
 
     if (!isMeditationRunning || meditationUtteranceIndex >= phrases.length) {
-      finishMeditation();
+      if (currentMedMode !== 'recorder') {
+        finishMeditation();
+      }
       return;
     }
 
@@ -1155,7 +1591,7 @@ function initGuidedMeditationSubmodule() {
         : `Pas ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira fondo i relaxa el teu cos...`;
     }
 
-    // Adaptar cercle de respiració si la frase parla de respirar
+    // Adaptar cercle de respiració
     const breathCircle = document.getElementById('nightBreathCircle');
     const breathText = document.getElementById('nightBreathText');
     if (breathCircle && breathText) {
@@ -1171,41 +1607,15 @@ function initGuidedMeditationSubmodule() {
       }
     }
 
-    const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(currentPhrase));
-    const voice = getMeditationVoice(activeMeditationLang);
-    if (voice) utterance.voice = voice;
-    utterance.lang = activeMeditationLang === 'es' ? 'es-ES' : (voice ? voice.lang : 'ca-ES');
-    
-    // Configuració de veu ultra-calmada, pausada i acollidora
-    utterance.rate = 0.72; // Ritme relaxant per a induir el son
-    utterance.pitch = 0.93; // To càlid i suau
-    utterance.volume = 0.75; // Volum clar però mai estrident
-
-    utterance.onend = () => {
-      meditationUtteranceIndex++;
-      if (isMeditationRunning) {
-        // Pausa serena de 2.2 segons entre frases perquè l'infant assimili la respiració i la calma
-        meditationPauseTimer = setTimeout(speakMeditationStep, 2200);
-      }
-    };
-
-    utterance.onerror = () => {
-      meditationUtteranceIndex++;
-      if (isMeditationRunning) {
-        meditationPauseTimer = setTimeout(speakMeditationStep, 1000);
-      }
-    };
-
-    window.speechSynthesis.speak(utterance);
+    meditationUtteranceIndex++;
+    if (isMeditationRunning) {
+      // 8 segons de calma per frase perquè la mare llegeixi o s'escolti la calma
+      meditationPauseTimer = setTimeout(stepMeditationSilently, 8000);
+    }
   }
 
-  function startMeditation() {
-    if (!('speechSynthesis' in window)) {
-      alert('La síntesi de veu no està disponible al teu navegador, però pots llegir el text acompanyat de la música dolça!');
-      return;
-    }
-
-    stopAllSpeech();
+  async function startMeditation() {
+    stopCurrentMeditationVoice();
     isMeditationRunning = true;
     meditationUtteranceIndex = 0;
 
@@ -1222,12 +1632,35 @@ function initGuidedMeditationSubmodule() {
         window.calmingAudio.playMeditationTrack();
       } else {
         if (!window.calmingAudio.isPlaying) window.calmingAudio.togglePlay();
-        window.calmingAudio.setVolume(0.35);
+        window.calmingAudio.setVolume(0.85);
       }
       syncNaturePills();
     }
 
-    speakMeditationStep();
+    if (currentMedMode === 'youtube') {
+      const vidCont = document.getElementById('meditationVideoContainer');
+      if (vidCont) vidCont.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      stepMeditationSilently();
+    } else if (currentMedMode === 'recorder') {
+      const blob = await getMomVoiceBlob(activeMeditationId);
+      if (blob) {
+        if (window.calmingAudio) window.calmingAudio.setVolume(0.35);
+        const url = URL.createObjectURL(blob);
+        momAudioInstance = new Audio(url);
+        momAudioInstance.play();
+        momAudioInstance.onended = () => {
+          finishMeditation();
+        };
+        stepMeditationSilently();
+      } else {
+        alert('Encara no has gravat la teva veu per a aquest conte. Pots prémer el botó vermell "Gravar la Meva Veu" o canviar al mode "Veu Humana Real (Vídeo)"!');
+        stopCurrentMeditationVoice();
+        return;
+      }
+    } else {
+      // Mode 'music-only': Només música relaxant i frases en pantalla que la mare llegeix
+      stepMeditationSilently();
+    }
   }
 
   function finishMeditation() {
@@ -1256,7 +1689,7 @@ function initGuidedMeditationSubmodule() {
     stopBtn.addEventListener('click', stopCurrentMeditationVoice);
   }
 
-  // Sons relaxants de la natura (Brisa, Rierol, Grills, Pluja)
+  // Sons relaxants de la natura (Brisa, Rierol, Pluja)
   const naturePills = document.querySelectorAll('.nature-sound-pills .nature-pill');
 
   function syncNaturePills() {
@@ -1292,6 +1725,7 @@ function initGuidedMeditationSubmodule() {
     });
   });
 
+  setMeditationMode(currentMedMode);
   updateActiveCard();
   updateLangButtons();
   renderMeditationScript();
