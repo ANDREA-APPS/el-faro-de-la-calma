@@ -136,12 +136,32 @@
               <p class="step-description">
                 Arraulir-vos ben apropets. Posa el teu capet a l'espatlla o al pit de la mare i sent com el seu cor batega amb calma i amor.
               </p>
-              <div class="guidance-box">
-                <p class="guided-phrase">
-                  <strong>La mare diu amb veu suau i càlida:</strong><br>
-                  <em>"Aquí estàs segur, amor meu. El dia ja s'ha acabat, res dolent pot passar. Jo estic amb tu i et cuido i t'estimo sempre."</em>
-                </p>
+              
+              <div class="guidance-box daily-phrase-card">
+                <div class="phrase-top-bar">
+                  <span class="phrase-day-badge" id="phraseDayBadge">🌙 Frase d'avui (Dia 30)</span>
+                  <div class="phrase-lang-switch">
+                    <button type="button" class="lang-switch-btn active" id="phraseLangBtnCa" data-lang="ca">🐱 Català</button>
+                    <button type="button" class="lang-switch-btn" id="phraseLangBtnEs" data-lang="es">🇪🇸 Castellano</button>
+                  </div>
+                </div>
+                <div class="phrase-quote-wrap">
+                  <span class="quote-mark">“</span>
+                  <p class="guided-phrase" id="dailyGuidedPhrase">
+                    "Aquí estàs segur, amor meu. El dia ja s'ha acabat, res dolent pot passar. Jo estic amb tu i et cuido i t'estimo sempre."
+                  </p>
+                  <span class="quote-mark end">”</span>
+                </div>
+                <div class="phrase-actions">
+                  <button type="button" class="phrase-action-btn primary" id="listenPhraseBtn">
+                    <span class="narrator-icon">🔊</span> <span id="listenPhraseBtnText">Escoltar frase</span>
+                  </button>
+                  <button type="button" class="phrase-action-btn secondary" id="newPhraseBtn" title="Tria una altra frase per a avui">
+                    <span>🎲 Una altra frase màgica</span>
+                  </button>
+                </div>
               </div>
+
               <button class="primary-btn next-step-btn" data-next="2">Ja estem a punt, anem al pas 2 ✨</button>
             </div>
 
@@ -152,7 +172,7 @@
               </div>
               <h3 class="step-title">Pas 2: El Cofre dels 3 Regals</h3>
               <p class="step-description">
-                Fiquem 3 coses boniques que hagin passat avui dins del nostre cofre màgic per adormir-nos amb un gran somriure.
+                Fiquem 3 coses boniques que hagin passat avui dins del nostre cofre màgic per adormir-nos amb un gran somriure i poder recordar-les sempre que vulguem.
               </p>
               
               <div class="chest-container">
@@ -168,8 +188,13 @@
                   <span class="gift-num">3</span>
                   <input type="text" id="giftInput3" class="gift-input" placeholder="Una cosa en què hàgim estat un gran equip junts...">
                 </div>
-                <button id="saveGiftsBtn" class="action-btn">Guardar al Cofre Daurat 💛</button>
-                <div id="chestFeedback" class="chest-feedback hidden">Guardat amb amor! Els vostres somriures brillen al cel.</div>
+                <div class="chest-buttons-row">
+                  <button id="saveGiftsBtn" class="action-btn save-chest-btn">Guardar al Cofre Daurat 💛</button>
+                  <button id="openChestHistoryBtn" class="action-btn secondary view-chest-btn">
+                    📖 Veure els Records Guardats (<span id="chestCountBadge">0</span>)
+                  </button>
+                </div>
+                <div id="chestFeedback" class="chest-feedback hidden">✨ Guardat amb amor! Els vostres somriures brillen al cel.</div>
               </div>
 
               <div class="btn-group">
@@ -182,39 +207,122 @@
             <div class="step-content" id="nightStep3">
               <div class="step-visual">
                 <div class="shield-aura" id="shieldAnimation">
-                  <span class="shield-core">🛡️💛</span>
+                  <span class="shield-core" id="medVisualIcon">☁️🌙</span>
                 </div>
               </div>
-              <h3 class="step-title">Pas 3: La Cúpula de Llum Daurada</h3>
+              <h3 class="step-title" id="meditationStepTitle">Pas 3: Meditació Guiada per a Dormir Ràpid & L'Escut de Llum</h3>
               <p class="step-description">
-                Podeu tancar els ulls i deixar-vos guiar per la veu suau i la música.
+                Tria la meditació per a aquesta nit, tanca els ullets i deixa't bressolar per la música dolça i la calma.
               </p>
 
-              <!-- Botó per escoltar la meditació per veu -->
-              <div class="voice-guide-wrap">
-                <button id="playVoiceMeditationBtn" class="voice-guide-btn">
-                  <span class="voice-icon">🎙️✨</span>
-                  <span id="voiceGuideBtnText">Escolta la Veu de la Meditació (Tanca els ulls)</span>
-                </button>
-                <div id="voiceSpeakingIndicator" class="voice-indicator hidden">
-                  <span class="voice-wave-anim"></span>
-                  <span>La veu us guia suaument... Tanqueu els ullets i descanseu 😴</span>
-                  <button id="stopVoiceBtn" class="stop-voice-pill">Aturar veu ⏸️</button>
+              <!-- Selector de les 3 Meditacions -->
+              <div class="meditation-cards-grid">
+                <div class="med-card active" data-med-id="cloud">
+                  <div class="med-badge">⭐ Recomanada per a dormir ràpid</div>
+                  <div class="med-header">
+                    <span class="med-icon">☁️🌙</span>
+                    <h4>El Viatge en el Núvol de Cotó</h4>
+                  </div>
+                  <p class="med-summary">Inspirat en el millor vídeo de YouTube: cos com un peluix tou, bressol suau al cel nocturn i polsim d'estrelles.</p>
+                  <span class="med-duration">⏱️ ~6 minuts de son profund</span>
+                </div>
+
+                <div class="med-card" data-med-id="shield">
+                  <div class="med-header">
+                    <span class="med-icon">🛡️✨</span>
+                    <h4>L'Escut de Llum i la Cúpula Daurada</h4>
+                  </div>
+                  <p class="med-summary">Cúpula màgica irrompible sobre el llit: fora pors i fora ràbies, relaxació de cos i protecció de la mare.</p>
+                  <span class="med-duration">⏱️ ~5 minuts de calma i seguretat</span>
+                </div>
+
+                <div class="med-card" data-med-id="forest">
+                  <div class="med-header">
+                    <span class="med-icon">🌲🦌</span>
+                    <h4>El Bosc Màgic dels Estels i la Pau</h4>
+                  </div>
+                  <p class="med-summary">Caminar per molsa tova, cuquetes de llum amables, animalons adormits i manteta càlida de la lluna.</p>
+                  <span class="med-duration">⏱️ ~5 minuts de pau natural</span>
                 </div>
               </div>
 
-              <div class="guided-meditation-text">
-                <p>
-                  <em>"Imagina una bombolla daurada, calenteta i brillant que envolta el nostre llit. És una cúpula màgica i irrompible. Res del passat, cap por ni cap ràbia hi pot entrar."</em>
-                </p>
-                <p>
-                  <em>"A dins només estem tu i jo, embolicats en una abraçada de llum. Sent els teus peus relaxats... les teves cames lleugeres com plomes... les teves espatlles descansades... El teu cos està completament segur i en pau."</em>
-                </p>
+              <!-- Selector d'Idioma per a la veu i el text -->
+              <div class="med-lang-control-box">
+                <div class="med-lang-left">
+                  <span class="med-lang-title">🗣️ Idioma de la veu i de la meditació:</span>
+                  <span class="med-lang-hint">(En castellà la pronunciació és més càlida, humana i relaxant com el vídeo)</span>
+                </div>
+                <div class="med-lang-toggle-btns">
+                  <button type="button" class="med-lang-pill active" id="medVoiceLangEs" data-lang="es">
+                    🇪🇸 Castellano (Recomendado)
+                  </button>
+                  <button type="button" class="med-lang-pill" id="medVoiceLangCa" data-lang="ca">
+                    🐱 Català
+                  </button>
+                </div>
               </div>
 
+              <!-- Botons de Control de Meditació -->
+              <div class="voice-guide-wrap">
+                <div class="med-controls-row">
+                  <button id="playVoiceMeditationBtn" class="voice-guide-btn primary-pulse">
+                    <span class="voice-icon">▶️✨</span>
+                    <span id="voiceGuideBtnText">Començar Meditació Guiada</span>
+                  </button>
+                  <button id="stopVoiceBtn" class="voice-guide-btn stop-btn hidden">
+                    <span class="voice-icon">⏹️</span>
+                    <span>Aturar meditació</span>
+                  </button>
+                </div>
+
+                <div id="voiceSpeakingIndicator" class="voice-indicator hidden">
+                  <span class="voice-wave-anim"></span>
+                  <span id="voiceProgressText">Paso 1 de 24: Tanqueu els ullets i respireu suaument...</span>
+                </div>
+              </div>
+
+              <!-- Sons Ambientals de la Natura (Brisa, Rierol, Grills, Pluja) -->
+              <div class="nature-sounds-box">
+                <div class="nature-sounds-top">
+                  <span class="nature-sounds-title">🍃 Sons Ambientals del Bosc & la Natura:</span>
+                  <span class="nature-sounds-desc" id="natureThemeHint">S'activen automàticament amb la meditació del bosc</span>
+                </div>
+                <div class="nature-sound-pills">
+                  <button type="button" class="nature-pill" data-nature="wind">
+                    <span class="pill-icon">🌲</span> <span>Brisa i Fulles</span>
+                  </button>
+                  <button type="button" class="nature-pill" data-nature="river">
+                    <span class="pill-icon">💧</span> <span>Rierol d'Aigua</span>
+                  </button>
+                  <button type="button" class="nature-pill" data-nature="crickets">
+                    <span class="pill-icon">🦗</span> <span>Grills de Nit</span>
+                  </button>
+                  <button type="button" class="nature-pill" data-nature="rain">
+                    <span class="pill-icon">🌧️</span> <span>Pluja Suau</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Caixa del Guió amb Ressaltat Dinàmic -->
+              <div class="guided-meditation-text meditation-script-viewer" id="meditationScriptContainer">
+                <!-- Es genera automàticament des de JavaScript amb les frases de la meditació triada -->
+              </div>
+
+              <!-- Widget de Respiració Suau -->
               <div class="breathing-circle-widget">
-                <div class="breath-text" id="nightBreathText">Agafa aire suaument...</div>
+                <div class="breath-text" id="nightBreathText">Agafa aire suaument pel nas...</div>
                 <div class="breath-circle" id="nightBreathCircle"></div>
+              </div>
+
+              <!-- Temporitzador de música per adormir-se -->
+              <div class="sleep-timer-box">
+                <span class="timer-label">⏱️ En acabar la veu, deixar la música suau durant:</span>
+                <div class="timer-pills">
+                  <button type="button" class="timer-pill" data-minutes="15">15 min</button>
+                  <button type="button" class="timer-pill active" data-minutes="30">30 min (Ideal)</button>
+                  <button type="button" class="timer-pill" data-minutes="45">45 min</button>
+                  <button type="button" class="timer-pill" data-minutes="0">Sempre sonant ♾️</button>
+                </div>
               </div>
 
               <div class="btn-group">
@@ -898,6 +1006,50 @@
             </div>
 
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL HISTORIAL COFRE DAURAT ================= -->
+    <div id="chestHistoryModal" class="modal-overlay hidden">
+      <div class="modal-card chest-history-card">
+        <div class="modal-header">
+          <div class="header-icon-title">
+            <span class="modal-icon">📖✨</span>
+            <div>
+              <h3>El Gran Llibre dels Nostres Tresors Daurats</h3>
+              <p class="modal-subtitle">Tots els moments bonics que hem guardat abans d'anar a dormir</p>
+            </div>
+          </div>
+          <button id="closeChestHistoryBtn" class="close-modal-btn" aria-label="Tancar">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="chest-summary-banner" id="chestSummaryBanner">
+            <span class="banner-sparkle">💎</span>
+            <span id="chestSummaryText">Carregant el vostre cofre de records...</span>
+          </div>
+
+          <!-- Filtres de temps -->
+          <div class="history-filter-tabs">
+            <button type="button" class="filter-tab active" data-filter="all">🌟 Tots els dies</button>
+            <button type="button" class="filter-tab" data-filter="week">📅 Últims 7 dies</button>
+            <button type="button" class="filter-tab" data-filter="month">🗓️ Aquest mes</button>
+          </div>
+
+          <!-- Llista de targetes de records -->
+          <div class="history-list-container" id="chestHistoryListContainer">
+            <!-- Es renderitza dinàmicament des de JavaScript -->
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="copyMonthlyChestBtn" class="secondary-btn export-chest-btn">
+            📋 Copiar Resum de Records
+          </button>
+          <button id="closeChestHistoryFooterBtn" class="primary-btn">
+            Tornar al Viatge Nocturn 🌙
+          </button>
         </div>
       </div>
     </div>

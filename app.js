@@ -238,8 +238,329 @@ function initNavigation() {
 }
 
 /* ============================================================
-   4. RITUAL NOCTURN (EL VIATGE DE LES ESTRELLES)
+   4. RITUAL NOCTURN (EL VIATGE DE LES ESTRELLES - MILLORAT)
    ============================================================ */
+
+/* --- 4.1 BANC DE 31 FRASES DIÀRIES DE CONNEXIÓ (PAS 1) --- */
+const DAILY_PHRASES = [
+  {
+    day: 1,
+    ca: "Aquí estàs segur, amor meu. El dia ja s'ha acabat, res dolent pot passar. Jo estic amb tu, et cuido i t'estimo sempre.",
+    es: "Aquí estás seguro, mi amor. El día ya ha terminado, nada malo puede pasar. Yo estoy contigo, te cuido y te quiero siempre."
+  },
+  {
+    day: 2,
+    ca: "M'encanta ser la teva mare. De tot l'univers sencer, el meu lloc preferit és aquí, al teu costat abraçats.",
+    es: "Me encanta ser tu madre. De todo el universo entero, mi lugar favorito es aquí, a tu lado abrazados."
+  },
+  {
+    day: 3,
+    ca: "Avui has fet coses meravelloses, i encara que alguna hagi costat, el teu esforç val or. Estic molt orgullosa de tu.",
+    es: "Hoy has hecho cosas maravillosas, y aunque algo haya costado, tu esfuerzo vale oro. Estoy muy orgullosa de ti."
+  },
+  {
+    day: 4,
+    ca: "No has de demostrar res per merèixer tot el meu amor. T'estimo simplement per ser tu, exactament com ets.",
+    es: "No tienes que demostrar nada para merecer todo mi amor. Te quiero simplemente por ser tú, exactamente como eres."
+  },
+  {
+    day: 5,
+    ca: "Les pors es fan petites quan les abracem junts. Aquesta nit la teva única feina és descansar i somiar bonic.",
+    es: "Los miedos se hacen pequeños cuando los abrazamos juntos. Esta noche tu único trabajo es descansar y soñar bonito."
+  },
+  {
+    day: 6,
+    ca: "El teu cor és valent, noble i ple de llum. Qualsevol ràbia o tristesa d'avui ja ha marxat amb les onades. Només queda pau.",
+    es: "Tu corazón es valiente, noble y lleno de luz. Cualquier rabia o tristeza de hoy ya se fue con las olas. Solo queda paz."
+  },
+  {
+    day: 7,
+    ca: "Pots deixar anar tot el cansament del dia. Jo sóc el teu refugi ferm i la teva guardiana. Tanca els ullets tranquil.",
+    es: "Puedes soltar todo el cansancio del día. Yo soy tu refugio firme y tu guardiana. Cierra los ojitos tranquilo."
+  },
+  {
+    day: 8,
+    ca: "Tots els errors d'avui són només passos per aprendre. Ets molt intel·ligent i el teu cervell és elàstic i poderós.",
+    es: "Todos los errores de hoy son solo pasos para aprender. Eres muy inteligente y tu cerebro es elástico y poderoso."
+  },
+  {
+    day: 9,
+    ca: "Quan miro els teus ulls, veig un nen meravellós amb un futur brillant. Gràcies per omplir la meva vida de felicitat.",
+    es: "Cuando miro tus ojos, veo a un niño maravilloso con un futuro brillante. Gracias por llenar mi vida de felicidad."
+  },
+  {
+    day: 10,
+    ca: "Aquesta nit la lluna vigila la teva finestra i les estrelles vetllen per tu. Res no et pot fer mal.",
+    es: "Esta noche la luna vigila tu ventana y las estrellas velan por ti. Nada te puede hacer daño."
+  },
+  {
+    day: 11,
+    ca: "T'estimo quan estàs alegre, t'estimo quan estàs cansat i t'estimo quan t'enfades. El meu amor per tu no s'acaba mai.",
+    es: "Te quiero cuando estás alegre, te quiero cuando estás cansado y te quiero cuando te enfadas. Mi amor por ti no se acaba nunca."
+  },
+  {
+    day: 12,
+    ca: "Ets el meu tresor més gran. Dorm tranquil sabent que demà tindrem una nova aventura junts.",
+    es: "Eres mi mayor tesoro. Duerme tranquilo sabiendo que mañana tendremos una nueva aventura juntos."
+  },
+  {
+    day: 13,
+    ca: "Respira la calma de la nit. Deixa que el teu cos pesi suau sobre el llit com una ploma que aterra al bosc.",
+    es: "Respira la calma de la noche. Deja que tu cuerpo pese suave sobre la cama como una pluma que aterriza en el bosque."
+  },
+  {
+    day: 14,
+    ca: "M'agrada molt com rius, com penses i com jugues. Ets un company d'equip increïble.",
+    es: "Me gusta mucho cómo te ríes, cómo piensas y cómo juegas. Eres un compañero de equipo increíble."
+  },
+  {
+    day: 15,
+    ca: "A casa nostra només hi ha espai per a la cura, el respecte i la tendresa. Aquí ets lliure per ser feliç.",
+    es: "En nuestra casa solo hay espacio para el cuidado, el respeto y la ternura. Aquí eres libre para ser feliz."
+  },
+  {
+    day: 16,
+    ca: "Cada batec del meu cor et diu el mateix: t'estimo, t'estimo, t'estimo. Fins a l'infinit i més enllà.",
+    es: "Cada latido de mi corazón te dice lo mismo: te quiero, te quiero, te quiero. Hasta el infinito y más allá."
+  },
+  {
+    day: 17,
+    ca: "Avui has superat petits reptes amb paciència. Cada dia et fas més fort, més savi i més capaç.",
+    es: "Hoy has superado pequeños retos con paciencia. Cada día te haces más fuerte, más sabio y más capaz."
+  },
+  {
+    day: 18,
+    ca: "Si sents alguna preocupació, dona-me-la a mi. Jo la guardo i la desfaig en polsim de llum màgic.",
+    es: "Si sientes alguna preocupación, dámela a mí. Yo la guardo y la deshago en polvito de luz mágico."
+  },
+  {
+    day: 19,
+    ca: "Tens una llum única que il·lumina tothom qui et coneix. No deixis mai que ningú apagui el teu somriure.",
+    es: "Tienes una luz única que ilumina a todos los que te conocen. No dejes nunca que nadie apague tu sonrisa."
+  },
+  {
+    day: 20,
+    ca: "Pots descansar del tot. No cal vigilar res, la mare està desperta vetllant per tu mentre t'adorms.",
+    es: "Puedes descansar del todo. No hace falta vigilar nada, mamá está despierta velando por ti mientras te duermes."
+  },
+  {
+    day: 21,
+    ca: "Les coses difícils d'avui demà seran més fàcils. El descans de la nit cura i renova la teva energia.",
+    es: "Las cosas difíciles de hoy mañana serán más fáciles. El descanso de la noche cura y renueva tu energía."
+  },
+  {
+    day: 22,
+    ca: "M'omple d'orgull veure com creixes i com aprens a compartir i estimar. Ets un gran líder del teu equip.",
+    es: "Me llena de orgullo ver cómo creces y cómo aprendes a compartir y querer. Eres un gran líder de tu equipo."
+  },
+  {
+    day: 23,
+    ca: "El teu llit és una barqueta màgica que flota cap al país dels somnis dolços. Jo sóc el teu timó d'amor.",
+    es: "Tu cama es un barquito mágico que flota hacia el país de los sueños dulces. Yo soy tu timón de amor."
+  },
+  {
+    day: 24,
+    ca: "Ets important, ets estimat i la teva veu sempre és escoltada amb atenció i afecte.",
+    es: "Eres importante, eres querido y tu voz siempre es escuchada con atención y cariño."
+  },
+  {
+    day: 25,
+    ca: "Abraça el teu coixí com si fos un núvol suau. Deixa anar les mans, afluixa la cara i somriu en pau.",
+    es: "Abraza tu almohada como si fuera una nube suave. Suelta las manos, afloja la cara y sonríe en paz."
+  },
+  {
+    day: 26,
+    ca: "Res del que hagi passat en el passat pot entrar a la nostra bombolla de pau. El nostre present és pur amor.",
+    es: "Nada de lo que haya pasado en el pasado puede entrar en nuestra burbuja de paz. Nuestro presente es puro amor."
+  },
+  {
+    day: 27,
+    ca: "Dorm feliç sabent que cada matí quan obris els ulls, el primer que trobaràs serà la meva mirada d'amor.",
+    es: "Duerme feliz sabiendo que cada mañana cuando abras los ojos, lo primero que encontrarás será mi mirada de amor."
+  },
+  {
+    day: 28,
+    ca: "Ets una barreja perfecta de tendresa, valentia i curiositat. No canviïs mai el teu cor noble.",
+    es: "Eres una mezcla perfecta de ternura, valentía y curiosidad. No cambies nunca tu noble corazón."
+  },
+  {
+    day: 29,
+    ca: "La nit és un mantell càlid que ens convida a desconnectar. Estem junts i estem fora de perill.",
+    es: "La noche es un manto cálido que nos invita a desconectar. Estamos juntos y estamos a salvo."
+  },
+  {
+    day: 30,
+    ca: "Gràcies per triar-me com a mare. Cada dia al teu costat és el millor regal de la meva vida.",
+    es: "Gracias por elegirme como madre. Cada día a tu lado es el mejor regalo de mi vida."
+  },
+  {
+    day: 31,
+    ca: "Tanca els ullets lentament... Deixa't portar pel bressol de la música. Que tinguis somnis màgics, rei meu.",
+    es: "Cierra los ojitos lentamente... Déjate llevar por el arrullo de la música. Que tengas sueños mágicos, mi rey."
+  }
+];
+
+/* --- 4.2 GUIÓNS DE LES 3 MEDITACIONS GUIADES INFANTILS (PAS 3) --- */
+const MEDITATION_SCRIPTS = {
+  // 1. Núvol de Cotó (Inspirada en Miryam Domínguez / YouTube fRL0_96qcUs per a dormir ràpid)
+  cloud: {
+    titleCa: "El Viatge en el Núvol de Cotó ☁️🌙",
+    titleEs: "El Viaje en la Nube de Algodón ☁️🌙",
+    icon: "☁️🌙",
+    es: [
+      "Cierra los ojos despacito... y busca tu postura más cómoda en la cama, como si fueras un osito de peluche muy blandito.",
+      "Siente cómo tu cuerpo se afloja sobre el colchón... suelto, calentito y en calma.",
+      "Vamos a respirar juntos muy despacio... Toma aire suave por la nariz, imaginando que hueles una flor dulce...",
+      "Y suelta el aire por la boca muy lento, como si soplaras una pequeña vela sin querer apagarla...",
+      "Muy bien... Otra vez. Respira hondo inflando la tripita como un globo suave...",
+      "Y suelta el aire despacito, dejando marchar todo el cansancio del día... Eso es... qué bien se siente.",
+      "Imagina ahora que por la ventana entra volando una nube suave y esponjosa, hecha de puro algodón de azúcar blanco y brillante.",
+      "Esta nube mágica se coloca justo al lado de tu cama... es suave, tibia y acogedora.",
+      "Te subes a ella despacito y sientes lo blandita que es... es como una cuna mágica que te abraza.",
+      "La nube empieza a flotar muy suavemente, meciéndote en el aire con un ritmo lento y tranquilo... de un lado a otro... despacio... despacio...",
+      "Te eleva hacia el cielo de noche, donde brillan miles de estrellas amables que te sonríen y te saludan.",
+      "Una estrella muy brillante y especial se acerca a tu nube... Es tu estrella guardiana.",
+      "Tu estrella derrama sobre ti una lluvia de polvito de luz dorada, suave y calentito como una caricia.",
+      "Este polvillo mágico toca tu cabeza y tu frente... y todos los pensamientos se vuelven serenos y dulces.",
+      "Toca tus párpados... y se vuelven tan pesados, tan relajados... que ya no quieren abrirse.",
+      "Toca tu boca y tus mejillas... dibujando una sonrisa tranquila y en paz.",
+      "El polvillo de estrellas baja por tu cuello y tus hombros... dejándolos completamente sueltos y descansados.",
+      "Pasa por tus brazos, tus manos y la yema de tus dedos... pesados como gelatina sobre la nube.",
+      "Baja por tu tripita, que sube y baja al ritmo suave de tu respiración... calma... paz...",
+      "Y acaricia tus piernas, tus rodillas y tus pies... hasta los deditos... Todo tu cuerpo está flotando en puro descanso.",
+      "La nube de algodón te arropa con una mantita mágica de estrellas y te mece en silencio.",
+      "Aquí estás totalmente protegido. Mamá está a tu lado, cuidándote con todo su amor.",
+      "No hay nada más que hacer... solo respirar... y dejarte llevar por el sueño.",
+      "Duerme profundo, mi valiente... duerme en paz... felices sueños..."
+    ],
+    ca: [
+      "Tanca els ulls a poc a poc... i busca la teva postura més còmoda al llit, com si fossis un osset de peluix molt tou.",
+      "Sent com el teu cos s'afluixa sobre el matalàs... relaxat, calentet i en calma.",
+      "Respirem plegats molt a poc a poc... Agafa aire suau pel nas, imaginant que sents l'olor d'una flor dolça...",
+      "I treu l'aire per la boca molt lentament, com si bufessis una espelmeta sense voler apagar-la...",
+      "Molt bé... Una altra vegada. Respira fondo inflant la panxeta com un globus suau...",
+      "I treu l'aire a poc a poc, deixant marxar tot el cansament del dia... Així és... que bé que s'està.",
+      "Imagina ara que per la finestra entra volant un núvol suau i esponjós, fet de pur cotó de sucre blanc i brillant.",
+      "Aquest núvol màgic es col·loca al costat del teu llit... és tou, tebi i acollidor.",
+      "Hi puges a poc a poc i sents com n'és de suau... és com un bressol màgic que t'abraça.",
+      "El núvol comença a flotar molt suaument, bressolant-te en l'aire amb un ritme lent i tranquil... d'un costat a l'altre... a poc a poc...",
+      "T'eleva cap al cel de nit, on brillen milers d'estels amables que et somriuen i et saluden.",
+      "Un estel molt brillant i especial s'apropa al teu núvol... És el teu estel guardià.",
+      "El teu estel deixa caure sobre teu una pluja de polsim de llum daurada, suau i calentó com una carícia.",
+      "Aquest polsim màgic toca el teu cap i el teu front... i tots els pensaments es tornen serens i dolços.",
+      "Toca les teves parpelles... i es tornen tan pesades, tan relaxades... que ja no es volen obrir.",
+      "Toca la teva boca i les teves galtes... dibuixant un somriure tranquil i en pau.",
+      "El polsim d'estels baixa pel teu coll i les teves espatlles... deixant-los completament descansats.",
+      "Passa pels teus braços, les teves mans i les puntes dels dits... feixucs com gelatina sobre el núvol.",
+      "Baixa per la teva panxa, que puja i baixa al ritme suau de la teva respiració... calma... pau...",
+      "I acaricia les teves cames, els teus genolls i els teus peus... fins als ditets... Tot el teu cos està flotant en pur descans.",
+      "El núvol de cotó t'arropa amb una manteta màgica d'estels i et bressola en silenci.",
+      "Aquí estàs totalment protegit. La mare és al teu costat, cuidant-te amb tot el seu amor.",
+      "No hi ha res més a fer... només respirar... i deixar-te portar pel son.",
+      "Dorm profundament, valent meu... dorm en pau... dolços somnis..."
+    ]
+  },
+
+  // 2. L'Escut de Llum i la Cúpula Daurada (Seguretat, protecció i calma)
+  shield: {
+    titleCa: "L'Escut de Llum i la Cúpula Daurada 🛡️✨",
+    titleEs: "El Escudo de Luz y la Cúpula Dorada 🛡️✨",
+    icon: "🛡️✨",
+    es: [
+      "Cierra suavemente los ojos. Respira lentamente... Siente tu cuerpo acogido y bien protegido.",
+      "Vamos a crear juntos tu escudo mágico más poderoso.",
+      "Toma aire despacio por la nariz... llenando tu corazón de valentía y serenidad.",
+      "Y suelta el aire por la boca... dejando que tus músculos se aflojen.",
+      "Imagina ahora una esfera de luz dorada en el centro de tu pecho. Es cálida, brillante y llena de amor.",
+      "Con cada respiración, esa luz dorada crece y se expande suavemente alrededor de ti.",
+      "Cubre tus sábanas, tu almohada y todo tu lecho, formando una cúpula luminosa e irrompible.",
+      "Es un escudo mágico perfecto. Ningún miedo, ningún ruido ni ninguna rabia puede atravesarlo jamás.",
+      "Todo lo que pertenece al día o al pasado se queda fuera. Dentro de la cúpula solo hay paz, silencio y ternura.",
+      "Siente ahora tus pies... relajados y tibios dentro del escudo.",
+      "Tus piernas pesan placenteramente sobre el colchón... no hay nada que correr.",
+      "Tus brazos y tus manos descansan sueltos... suaves como plumas.",
+      "Tus hombros se dejan caer... liberando cualquier carga del día.",
+      "Tu frente se alisa, tus ojos descansan pesados y tranquilos.",
+      "Dentro de este escudo de luz estás completamente a salvo. Mamá está aquí contigo, cuidándote siempre.",
+      "La luz dorada te abraza con una calidez dulce que te llena de sueño y descanso.",
+      "Respira una vez más... profundo y lento...",
+      "Suelta el aire... y déjate caer en el sueño más reparador y feliz.",
+      "Buenas noches, mi pequeño gran héroe. Duerme en paz."
+    ],
+    ca: [
+      "Tanca suaument els ulls. Respira lentament... Sent el teu cos acollit i ben protegit.",
+      "Crearem plegats el teu escut màgic més poderós.",
+      "Agafa aire a poc a poc pel nas... omplint el teu cor de valentia i serenor.",
+      "I treu l'aire per la boca... deixant que tots els teus músculs s'afluixin.",
+      "Imagina ara una esfera de llum daurada al centre del teu pit. És càlida, brillant i plena d'amor.",
+      "Amb cada respiració, aquesta llum daurada creix i s'expandeix suaument al teu voltant.",
+      "Cobreix els teus llençols, el teu coixí i tot el vostre llit, formant una cúpula lluminosa i irrompible.",
+      "És un escut màgic perfecte. Cap por, cap soroll ni cap ràbia pot travessar-lo mai.",
+      "Tot el que pertany al dia o al passat es queda fora. A dins de la cúpula només hi ha pau, silenci i tendresa.",
+      "Sent ara els teus peus... relaxats i tebis a dins de l'escut.",
+      "Les teves cames pesen dolçament sobre el matalàs... no cal córrer enlloc.",
+      "Els teus braços i les teves mans descansen lliures... suaus com plomes.",
+      "Les teves espatlles es deixen caure... alliberant qualsevol càrrega del dia.",
+      "El teu front s'allisa, els teus ulls descansen feixucs i tranquils.",
+      "A dins d'aquest escut de llum estàs completament segur. La mare és aquí amb tu, cuidant-te sempre.",
+      "La llum daurada t'abraça amb una calidesa dolça que t'omple de son i de descans.",
+      "Respira una vegada més... fondo i lent...",
+      "Treu l'aire... i deixa't caure en el son més reparador i feliç.",
+      "Bona nit, el meu petit gran heroi. Dorm en pau."
+    ]
+  },
+
+  // 3. El Bosc Màgic dels Estels i la Pau
+  forest: {
+    titleCa: "El Bosc Màgic dels Estels i la Pau 🌲🦌",
+    titleEs: "El Bosque Mágico de las Estrellas y la Paz 🌲🦌",
+    icon: "🌲🦌",
+    es: [
+      "Cierra los ojos despacio... Respira hondo y siente la tranquilidad de la noche.",
+      "Imagina que estás caminando descalzo por un sendero de musgo verde, mullido y fresco.",
+      "Es el bosque mágico de los sueños, un lugar secreto donde reina un silencio acogedor.",
+      "El aire huele a pino dulce y a tierra limpia. Se siente tan refrescante y agradable...",
+      "Entre las ramas de los árboles altos vuelan pequeñas luciérnagas doradas que iluminan tu camino con ternura.",
+      "A lo lejos se escucha el rumor lejano y constante de un arroyo de agua clara... shhh... shhh...",
+      "Miras a tu alrededor y ves a los animalitos del bosque descansando tranquilos.",
+      "Un pequeño conejito duerme hecho una bolita bajo un helecho suave.",
+      "Un cervatillo descansa la cabeza en el regazo de su mamá, protegido y calientito.",
+      "Todos los seres del bosque ya han apagado sus ruidos y duermen en profunda paz.",
+      "Llegas a un claro iluminado por la luz plateada de la luna llena.",
+      "Allí hay una camita hecha de hojas suaves y flores de lavanda que desprenden un aroma que da mucho sueño.",
+      "Te acuestas en ella y notas lo acogedora que es. Tu espalda se acomoda perfectamente.",
+      "La luna baja suavemente una mantita hecha de luz tenue que te cubre hasta el cuello.",
+      "Tus ojos pesan... tus manos descansan... tus piernas ya no quieren moverse.",
+      "Estás conectado con la calma infinita de la naturaleza.",
+      "Mamá está contigo, sosteniendo tu mano en este viaje de serenidad.",
+      "Respira el aire puro del bosque... y déjate dormir plácidamente.",
+      "Que la noche te regale los sueños más mágicos. Buenas noches, mi tesoro."
+    ],
+    ca: [
+      "Tanca els ulls a poc a poc... Respira fondo i sent la tranquil·litat de la nit.",
+      "Imagina que camines descalç per un senderol de molsa verda, tova i fresca.",
+      "És el bosc màgic dels somnis, un indret secret on regna un silenci acollidor.",
+      "L'aire fa olor de pi dolç i de terra neta. És tan refrescant i agradable...",
+      "Entre les branques dels arbres alts volen petites cuquetes de llum daurada que il·luminen el teu camí amb tendresa.",
+      "De lluny se sent el murmuri suau i constant d'un rierol d'aigua clara... xist... xist...",
+      "Mires al teu voltant i veus els animalons del bosc descansant tranquils.",
+      "Un petit conillet dorm fet una boleta sota una falguera tova.",
+      "Un cérvol petit recolza el cap a la falda de la seva mare, protegit i calentó.",
+      "Tots els habitants del bosc ja han aturat els seus passos i dormen en profunda pau.",
+      "Arribes a una clariana il·luminada per la llum platejada de la lluna plena.",
+      "Allà hi ha un llitet fet de fulles suaus i flors d'espígol que fan una olor que fa venir molta son.",
+      "T'hi estires i sents com n'és d'acollidor. La teva esquena s'hi acomoda a la perfecció.",
+      "La lluna fa baixar suaument una manteta de llum tènue que et cobreix fins al coll.",
+      "Els teus ulls pesen... les teves mans descansen... les teves cames ja no es volen moure.",
+      "Estàs connectat amb la calma infinita de la natura.",
+      "La mare és amb tu, agafant la teva mà en aquest viatge de serenor.",
+      "Respira l'aire pur del bosc... i deixa't adormir plàcidament.",
+      "Que la nit et regali els somnis més màgics. Bona nit, tresor meu."
+    ]
+  }
+};
+
+/* --- FUNCIÓ PRINCIPAL DEL RITUAL NOCTURN --- */
 function initNightJourney() {
   const nextBtns = document.querySelectorAll('.next-step-btn');
   const prevBtns = document.querySelectorAll('.prev-step-btn');
@@ -267,13 +588,9 @@ function initNightJourney() {
       }
     });
 
-    // Si sortim del pas 3, aturar la veu guiada si estava parlant
+    // Si sortim del pas 3, aturar la meditació guiada per veu
     if (stepNum !== 3 && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
-      const voiceBtn = document.getElementById('playVoiceMeditationBtn');
-      if (voiceIndicator) voiceIndicator.classList.add('hidden');
-      if (voiceBtn) voiceBtn.classList.remove('hidden');
+      stopCurrentMeditationVoice();
     }
 
     // Activar música suau a partir del pas 2 si està apagada
@@ -289,7 +606,7 @@ function initNightJourney() {
       if (audioBar) audioBar.classList.remove('hidden');
       if (togglePlayBtn) togglePlayBtn.textContent = '⏸️';
       if (musicLabel) musicLabel.textContent = 'Pausar';
-      if (currentTrackName) currentTrackName.textContent = track.name;
+      if (currentTrackName && track) currentTrackName.textContent = track.name;
     }
   }
 
@@ -314,168 +631,671 @@ function initNightJourney() {
     });
   });
 
-  // Guardar al Cofre Daurat (Pas 2)
-  const saveGiftsBtn = document.getElementById('saveGiftsBtn');
-  const chestFeedback = document.getElementById('chestFeedback');
-  if (saveGiftsBtn) {
-    saveGiftsBtn.addEventListener('click', () => {
-      const g1 = document.getElementById('giftInput1').value.trim();
-      const g2 = document.getElementById('giftInput2').value.trim();
-      const g3 = document.getElementById('giftInput3').value.trim();
-
-      if (g1 || g2 || g3) {
-        const giftsData = {
-          date: new Date().toLocaleDateString(),
-          g1: g1 || 'Un somriure bonic',
-          g2: g2 || 'Jugar junts',
-          g3: g3 || 'Dormir amb calma'
-        };
-        try {
-          localStorage.setItem('far_ultims_regals', JSON.stringify(giftsData));
-        } catch(e) {}
-
-        chestFeedback.classList.remove('hidden');
-        chestFeedback.textContent = '✨ Guardat al Cofre Daurat! Les vostres paraules il·luminen la nit.';
-        setTimeout(() => {
-          chestFeedback.classList.add('hidden');
-        }, 4000);
-      } else {
-        alert('Escriviu almenys una coseta bonica que vulgueu recordar.');
-      }
-    });
-  }
-
-  // Respiració al Pas 3
-  const breathCircle = document.getElementById('nightBreathCircle');
-  const breathText = document.getElementById('nightBreathText');
-  if (breathCircle && breathText) {
-    let breathState = 0;
-    setInterval(() => {
-      const currentStepActive = document.getElementById('nightStep3').classList.contains('active');
-      if (!currentStepActive) return;
-
-      if (breathState === 0) {
-        breathText.textContent = '🌸 Agafa aire suaument pel nas...';
-        breathCircle.style.transform = 'scale(1.5)';
-        breathCircle.style.backgroundColor = 'rgba(255, 217, 102, 0.4)';
-        breathState = 1;
-      } else if (breathState === 1) {
-        breathText.textContent = '✨ Guarda la calma a dins teu...';
-        breathState = 2;
-      } else {
-        breathText.textContent = '🍃 Treu l\'aire a poc a poc per la boca...';
-        breathCircle.style.transform = 'scale(1)';
-        breathCircle.style.backgroundColor = 'rgba(114, 239, 221, 0.3)';
-        breathState = 0;
-      }
-    }, 4000);
-  }
-
-  // Guia de Veu per a la Meditació de la Cúpula Daurada (Pas 3)
-  const playVoiceBtn = document.getElementById('playVoiceMeditationBtn');
-  const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
-  const stopVoiceBtn = document.getElementById('stopVoiceBtn');
-  let currentUtteranceIndex = 0;
-  let voiceRunning = false;
-
-  const meditationScript = [
-    "Tanca suaument els ulls. Respira lentament... Sent el teu cos acollit i ben protegit.",
-    "Imagina ara una bombolla daurada, calenteta i brillant que envolta tot el vostre llit.",
-    "És una cúpula màgica i irrompible. Res del passat, cap por ni cap ràbia hi pot entrar mai.",
-    "A dins només esteu tu i la mare, plens d'amor, de tendresa i de calma.",
-    "Sent els teus peus relaxats... les teves cames lleugeres com plomes... les teves espatlles descansades... El teu cos està completament segur.",
-    "Ara respirem junts amb la bombolla. Agafa aire suaument pel nas...",
-    "Guarda la calma a dins teu...",
-    "I treu l'aire a poc a poc per la boca... Deixa anar tot el cansament del dia.",
-    "Molt bé... Una altra vegada. Agafa aire suau... Llenant la panxa d'amor.",
-    "Guarda la pau... I treu l'aire lentament...",
-    "Estàs segur. La mare és aquí amb tu. Que tinguis uns somnis molt dolços i bonics, valent."
-  ];
-
-  function getBestVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
-    // Prioritzar català
-    const caVoice = voices.find(v => v.lang.startsWith('ca') || v.lang.includes('ca-ES'));
-    if (caVoice) return caVoice;
-    // Fallback a espanyol suau
-    const esVoice = voices.find(v => v.lang.startsWith('es') || v.lang.includes('es-ES'));
-    return esVoice || voices[0] || null;
-  }
-
-  function speakNextPhrase() {
-    if (!voiceRunning || currentUtteranceIndex >= meditationScript.length) {
-      stopVoiceMeditation();
-      return;
-    }
-
-    const text = meditationScript[currentUtteranceIndex];
-    const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(text));
-    const selectedVoice = getBestVoice();
-    if (selectedVoice) utterance.voice = selectedVoice;
-    utterance.lang = selectedVoice ? selectedVoice.lang : 'ca-ES';
-    utterance.rate = 0.77; // Ritme lent i relaxant
-    utterance.pitch = 0.95; // To càlid i acollidor
-    utterance.volume = 0.65; // Volum suau i calmat per no tapar la música
-
-    utterance.onend = () => {
-      currentUtteranceIndex++;
-      if (voiceRunning) {
-        setTimeout(speakNextPhrase, 1400); // Pausa serena entre frases
-      }
-    };
-
-    utterance.onerror = () => {
-      currentUtteranceIndex++;
-      if (voiceRunning) setTimeout(speakNextPhrase, 1000);
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function startVoiceMeditation() {
-    if (!('speechSynthesis' in window)) {
-      alert('El teu navegador no té síntesi de veu disponible, però pots seguir el text amb la mare!');
-      return;
-    }
-    stopAllSpeech();
-    voiceRunning = true;
-    currentUtteranceIndex = 0;
-    playVoiceBtn.classList.add('hidden');
-    voiceIndicator.classList.remove('hidden');
-
-    // Mantenir la música a un volum dolç i perfectament audible
-    if (!window.calmingAudio.isPlaying) {
-      window.calmingAudio.togglePlay();
-    }
-    window.calmingAudio.setVolume(0.48);
-
-    speakNextPhrase();
-  }
-
-  function stopVoiceMeditation() {
-    voiceRunning = false;
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    voiceIndicator.classList.add('hidden');
-    playVoiceBtn.classList.remove('hidden');
-    window.calmingAudio.setVolume(0.55);
-  }
-
-  if (playVoiceBtn) {
-    playVoiceBtn.addEventListener('click', startVoiceMeditation);
-  }
-  if (stopVoiceBtn) {
-    stopVoiceBtn.addEventListener('click', stopVoiceMeditation);
-  }
-
   // Finalitzar Viatge Nocturn
   const finishNightBtn = document.getElementById('finishNightBtn');
   if (finishNightBtn) {
     finishNightBtn.addEventListener('click', () => {
       alert('🌟 Viatge nocturn completat! La música dolça es quedarà sonant suau per bressolar-vos. Que descansis molt bé, valent.');
-      window.calmingAudio.setVolume(0.4);
+      window.calmingAudio.setVolume(0.35);
     });
   }
+
+  // Inicialitzar els 3 submòduls del Viatge Nocturn
+  initDailyPhrasesSubmodule();
+  initChestHistorySubmodule();
+  initGuidedMeditationSubmodule();
+}
+
+/* ============================================================
+   SUBMÒDUL 1: FRASES DIÀRIES VARIABLES DE CONNEXIÓ (PAS 1)
+   ============================================================ */
+let currentPhraseLang = localStorage.getItem('far_phrase_lang') || 'ca';
+let currentPhraseIndex = (new Date().getDate() - 1) % DAILY_PHRASES.length;
+
+function initDailyPhrasesSubmodule() {
+  const phraseEl = document.getElementById('dailyGuidedPhrase');
+  const badgeEl = document.getElementById('phraseDayBadge');
+  const langCaBtn = document.getElementById('phraseLangBtnCa');
+  const langEsBtn = document.getElementById('phraseLangBtnEs');
+  const listenBtn = document.getElementById('listenPhraseBtn');
+  const newPhraseBtn = document.getElementById('newPhraseBtn');
+
+  if (!phraseEl) return;
+
+  function updatePhraseDisplay() {
+    const item = DAILY_PHRASES[currentPhraseIndex];
+    if (!item) return;
+
+    const dayNum = item.day || (currentPhraseIndex + 1);
+    if (badgeEl) {
+      badgeEl.textContent = currentPhraseLang === 'es' 
+        ? `🌙 Frase de hoy (Día ${dayNum})`
+        : `🌙 Frase d'avui (Dia ${dayNum})`;
+    }
+
+    const phraseText = currentPhraseLang === 'es' ? item.es : item.ca;
+    phraseEl.textContent = `"${phraseText}"`;
+
+    if (langCaBtn && langEsBtn) {
+      if (currentPhraseLang === 'ca') {
+        langCaBtn.classList.add('active');
+        langEsBtn.classList.remove('active');
+      } else {
+        langEsBtn.classList.add('active');
+        langCaBtn.classList.remove('active');
+      }
+    }
+  }
+
+  if (langCaBtn) {
+    langCaBtn.addEventListener('click', () => {
+      currentPhraseLang = 'ca';
+      localStorage.setItem('far_phrase_lang', 'ca');
+      updatePhraseDisplay();
+    });
+  }
+
+  if (langEsBtn) {
+    langEsBtn.addEventListener('click', () => {
+      currentPhraseLang = 'es';
+      localStorage.setItem('far_phrase_lang', 'es');
+      updatePhraseDisplay();
+    });
+  }
+
+  if (newPhraseBtn) {
+    newPhraseBtn.addEventListener('click', () => {
+      currentPhraseIndex = (currentPhraseIndex + 1) % DAILY_PHRASES.length;
+      updatePhraseDisplay();
+      if (window.calmingAudio) window.calmingAudio.playSingleChime(587.33);
+    });
+  }
+
+  if (listenBtn) {
+    listenBtn.addEventListener('click', () => {
+      const item = DAILY_PHRASES[currentPhraseIndex];
+      const textToSpeak = currentPhraseLang === 'es' ? item.es : item.ca;
+      speakTextCalmly(textToSpeak, null, listenBtn);
+    });
+  }
+
+  updatePhraseDisplay();
+}
+
+/* ============================================================
+   SUBMÒDUL 2: HISTORIAL DEL COFRE DAURAT (PAS 2)
+   ============================================================ */
+function getChestHistory() {
+  try {
+    const raw = localStorage.getItem('far_historial_tresors');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return [];
+}
+
+function saveChestHistory(history) {
+  try {
+    localStorage.setItem('far_historial_tresors', JSON.stringify(history));
+  } catch(e) {}
+}
+
+function initChestHistorySubmodule() {
+  const saveGiftsBtn = document.getElementById('saveGiftsBtn');
+  const chestFeedback = document.getElementById('chestFeedback');
+  const openHistoryBtn = document.getElementById('openChestHistoryBtn');
+  const historyModal = document.getElementById('chestHistoryModal');
+  const closeHistoryBtn = document.getElementById('closeChestHistoryBtn');
+  const closeHistoryFooterBtn = document.getElementById('closeChestHistoryFooterBtn');
+  const countBadge = document.getElementById('chestCountBadge');
+  const copyBtn = document.getElementById('copyMonthlyChestBtn');
+  const filterTabs = document.querySelectorAll('.history-filter-tabs .filter-tab');
+
+  const g1Input = document.getElementById('giftInput1');
+  const g2Input = document.getElementById('giftInput2');
+  const g3Input = document.getElementById('giftInput3');
+
+  function updateCountBadge() {
+    const history = getChestHistory();
+    if (countBadge) {
+      countBadge.textContent = `${history.length} ${history.length === 1 ? 'record' : 'records'}`;
+    }
+  }
+
+  // Carregar els regals d'avui als inputs si ja s'havien guardat
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const existingHistory = getChestHistory();
+  const todayEntry = existingHistory.find(item => item.dateStr === todayStr);
+  if (todayEntry && g1Input && g2Input && g3Input) {
+    if (!g1Input.value && todayEntry.gifts[0]) g1Input.value = todayEntry.gifts[0];
+    if (!g2Input.value && todayEntry.gifts[1]) g2Input.value = todayEntry.gifts[1];
+    if (!g3Input.value && todayEntry.gifts[2]) g3Input.value = todayEntry.gifts[2];
+  }
+
+  updateCountBadge();
+
+  // Guardar al Cofre Daurat
+  if (saveGiftsBtn) {
+    saveGiftsBtn.addEventListener('click', () => {
+      const g1 = g1Input.value.trim();
+      const g2 = g2Input.value.trim();
+      const g3 = g3Input.value.trim();
+
+      if (g1 || g2 || g3) {
+        const history = getChestHistory();
+        const now = new Date();
+        const dateStr = now.toISOString().slice(0, 10);
+
+        const optionsCa = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        const formattedCa = now.toLocaleDateString('ca-ES', optionsCa);
+        const formattedEs = now.toLocaleDateString('es-ES', optionsCa);
+
+        // Si ja existia entrada d'avui, actualitzar-la
+        const existingIdx = history.findIndex(item => item.dateStr === dateStr);
+        const newEntry = {
+          id: existingIdx !== -1 ? history[existingIdx].id : Date.now(),
+          dateStr: dateStr,
+          timestamp: now.getTime(),
+          formattedCa: formattedCa.charAt(0).toUpperCase() + formattedCa.slice(1),
+          formattedEs: formattedEs.charAt(0).toUpperCase() + formattedEs.slice(1),
+          gifts: [
+            g1 || 'Un somriure càlid',
+            g2 || 'Haver jugat i après',
+            g3 || 'Dormir en pau fent un gran equip'
+          ]
+        };
+
+        if (existingIdx !== -1) {
+          history[existingIdx] = newEntry;
+        } else {
+          history.unshift(newEntry);
+        }
+
+        saveChestHistory(history);
+        updateCountBadge();
+
+        if (window.calmingAudio) window.calmingAudio.playSingleChime(783.99);
+
+        chestFeedback.classList.remove('hidden');
+        chestFeedback.textContent = '✨ Guardat al Cofre Daurat! Els vostres moments bonics il·luminen el vostre far.';
+        setTimeout(() => {
+          chestFeedback.classList.add('hidden');
+        }, 4500);
+      } else {
+        alert('Escriviu almenys un moment bonic per guardar al vostre cofre màgic.');
+      }
+    });
+  }
+
+  // Gestió del Modal d'Historial
+  function renderHistory(filter = 'all') {
+    const container = document.getElementById('chestHistoryListContainer');
+    const summaryText = document.getElementById('chestSummaryText');
+    if (!container) return;
+
+    const history = getChestHistory();
+    const now = Date.now();
+    const oneWeekMs = 7 * 24 * 60 * 60 * 1000;
+    const oneMonthMs = 31 * 24 * 60 * 60 * 1000;
+
+    let filtered = history;
+    if (filter === 'week') {
+      filtered = history.filter(item => (now - item.timestamp) <= oneWeekMs);
+    } else if (filter === 'month') {
+      filtered = history.filter(item => (now - item.timestamp) <= oneMonthMs);
+    }
+
+    if (summaryText) {
+      summaryText.textContent = history.length > 0
+        ? `Ja teniu ${history.length} ${history.length === 1 ? 'nit de tresors guardada' : 'nits de tresors guardades'}! Cada record us recorda quant us estimeu.`
+        : "Encara no heu guardat tresors. Escriviu les 3 coses boniques d'avui per començar el vostre llibre màgic!";
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="history-empty-state">
+          <div class="history-empty-icon">✨🎁✨</div>
+          <p>No hi ha records per a aquest període. Guardeu el moment d'avui per veure'l aquí!</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+      const dateLabel = currentPhraseLang === 'es' ? (item.formattedEs || item.formattedCa) : item.formattedCa;
+      return `
+        <div class="history-day-card" data-id="${item.id}">
+          <div class="history-day-header">
+            <span class="history-day-date">📅 ${dateLabel}</span>
+            <div class="history-day-actions">
+              <button type="button" class="history-btn-narrate" data-narrate-gifts="${item.id}" title="Escoltar en veu alta">
+                <span>🔊</span> <span>Escoltar</span>
+              </button>
+              <button type="button" class="history-btn-del" data-delete-gifts="${item.id}" title="Eliminar aquest dia">
+                <span>🗑️</span>
+              </button>
+            </div>
+          </div>
+          <ul class="history-gifts-list">
+            <li class="history-gift-item">
+              <span class="history-gift-bullet">💛</span>
+              <span><strong>La mare:</strong> ${escapeHtml(item.gifts[0])}</span>
+            </li>
+            <li class="history-gift-item">
+              <span class="history-gift-bullet">⭐</span>
+              <span><strong>L'Eric:</strong> ${escapeHtml(item.gifts[1])}</span>
+            </li>
+            <li class="history-gift-item">
+              <span class="history-gift-bullet">🤝</span>
+              <span><strong>El nostre equip:</strong> ${escapeHtml(item.gifts[2])}</span>
+            </li>
+          </ul>
+        </div>
+      `;
+    }).join('');
+
+    // Connectar botons narradors i d'eliminar de cada targeta
+    container.querySelectorAll('.history-btn-narrate').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.getAttribute('data-narrate-gifts'), 10);
+        const item = history.find(it => it.id === id);
+        if (item) {
+          const dateLabel = currentPhraseLang === 'es' ? (item.formattedEs || item.formattedCa) : item.formattedCa;
+          const speech = currentPhraseLang === 'es'
+            ? `Recuerdos del ${dateLabel}. Mamá dijo: ${item.gifts[0]}. Eric dijo: ${item.gifts[1]}. Como equipo: ${item.gifts[2]}.`
+            : `Records del ${dateLabel}. La mare va dir: ${item.gifts[0]}. L'Eric va dir: ${item.gifts[1]}. Com a gran equip: ${item.gifts[2]}.`;
+          speakTextCalmly(speech, null, btn);
+        }
+      });
+    });
+
+    container.querySelectorAll('.history-btn-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = parseInt(btn.getAttribute('data-delete-gifts'), 10);
+        if (confirm('Voleu esborrar aquest dia del vostre llibre de records?')) {
+          const newHistory = getChestHistory().filter(it => it.id !== id);
+          saveChestHistory(newHistory);
+          updateCountBadge();
+          renderHistory(document.querySelector('.history-filter-tabs .filter-tab.active')?.getAttribute('data-filter') || 'all');
+        }
+      });
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+  }
+
+  if (openHistoryBtn && historyModal) {
+    openHistoryBtn.addEventListener('click', () => {
+      historyModal.classList.remove('hidden');
+      renderHistory('all');
+    });
+  }
+
+  if (closeHistoryBtn && historyModal) {
+    closeHistoryBtn.addEventListener('click', () => historyModal.classList.add('hidden'));
+  }
+
+  if (closeHistoryFooterBtn && historyModal) {
+    closeHistoryFooterBtn.addEventListener('click', () => historyModal.classList.add('hidden'));
+  }
+
+  filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      renderHistory(tab.getAttribute('data-filter'));
+    });
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      const history = getChestHistory();
+      if (history.length === 0) {
+        alert('Encara no hi ha records per copiar.');
+        return;
+      }
+      let summary = "📖 ✨ EL NOSTRE GRAN LLIBRE DE TRESORS DAURATS ✨ 📖\n\n";
+      history.forEach(item => {
+        summary += `📅 ${item.formattedCa} / ${item.formattedEs}\n`;
+        summary += `  💛 La mare: ${item.gifts[0]}\n`;
+        summary += `  ⭐ L'Eric: ${item.gifts[1]}\n`;
+        summary += `  🤝 Equip: ${item.gifts[2]}\n\n`;
+      });
+      navigator.clipboard.writeText(summary).then(() => {
+        alert('📋 Resum de tresors copiat al porta-retalls! Ja el podeu enviar o guardar.');
+      }).catch(() => {
+        alert('No s\'ha pogut copiar directament.');
+      });
+    });
+  }
+}
+
+/* ============================================================
+   SUBMÒDUL 3: LES 3 MEDITACIONS GUIADES INFANTILS (PAS 3)
+   ============================================================ */
+let activeMeditationId = 'cloud'; // 'cloud', 'shield', 'forest'
+let activeMeditationLang = localStorage.getItem('far_med_lang') || 'es'; // 'es' recomanat per defecte per a màxima calidesa
+let meditationUtteranceIndex = 0;
+let isMeditationRunning = false;
+let meditationPauseTimer = null;
+
+function stopCurrentMeditationVoice() {
+  isMeditationRunning = false;
+  if (meditationPauseTimer) {
+    clearTimeout(meditationPauseTimer);
+    meditationPauseTimer = null;
+  }
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
+  const playVoiceBtn = document.getElementById('playVoiceMeditationBtn');
+  const stopVoiceBtn = document.getElementById('stopVoiceBtn');
+
+  if (voiceIndicator) voiceIndicator.classList.add('hidden');
+  if (playVoiceBtn) playVoiceBtn.classList.remove('hidden');
+  if (stopVoiceBtn) stopVoiceBtn.classList.add('hidden');
+
+  // Retornar estils dels ítems de text
+  document.querySelectorAll('.med-phrase-item').forEach(el => {
+    el.classList.remove('active');
+  });
+}
+
+function initGuidedMeditationSubmodule() {
+  const medCards = document.querySelectorAll('.meditation-cards-grid .med-card');
+  const langEsBtn = document.getElementById('medVoiceLangEs');
+  const langCaBtn = document.getElementById('medVoiceLangCa');
+  const playBtn = document.getElementById('playVoiceMeditationBtn');
+  const stopBtn = document.getElementById('stopVoiceBtn');
+  const scriptContainer = document.getElementById('meditationScriptContainer');
+  const progressText = document.getElementById('voiceProgressText');
+  const visualIcon = document.getElementById('medVisualIcon');
+  const timerPills = document.querySelectorAll('.timer-pills .timer-pill');
+
+  function renderMeditationScript() {
+    if (!scriptContainer) return;
+    const medData = MEDITATION_SCRIPTS[activeMeditationId];
+    if (!medData) return;
+
+    const phrases = activeMeditationLang === 'es' ? medData.es : medData.ca;
+
+    scriptContainer.innerHTML = phrases.map((phrase, idx) => {
+      return `
+        <div class="med-phrase-item" id="medPhrase_${idx}" data-idx="${idx}">
+          <span class="phrase-idx-num">${idx + 1}.</span> <em>"${phrase}"</em>
+        </div>
+      `;
+    }).join('');
+
+    if (visualIcon && medData.icon) {
+      visualIcon.textContent = medData.icon;
+    }
+  }
+
+  function updateActiveCard() {
+    medCards.forEach(card => {
+      const id = card.getAttribute('data-med-id');
+      if (id === activeMeditationId) {
+        card.classList.add('active');
+      } else {
+        card.classList.remove('active');
+      }
+    });
+  }
+
+  function updateLangButtons() {
+    if (langEsBtn && langCaBtn) {
+      if (activeMeditationLang === 'es') {
+        langEsBtn.classList.add('active');
+        langCaBtn.classList.remove('active');
+      } else {
+        langCaBtn.classList.add('active');
+        langEsBtn.classList.remove('active');
+      }
+    }
+  }
+
+  medCards.forEach(card => {
+    card.addEventListener('click', () => {
+      const id = card.getAttribute('data-med-id');
+      if (id && id !== activeMeditationId) {
+        stopCurrentMeditationVoice();
+        activeMeditationId = id;
+        updateActiveCard();
+        renderMeditationScript();
+        if (window.calmingAudio) {
+          window.calmingAudio.playSingleChime(659.25);
+          if (window.calmingAudio.isPlaying) {
+            window.calmingAudio.applyMeditationTheme(activeMeditationId);
+            syncNaturePills();
+          }
+        }
+      }
+    });
+  });
+
+  if (langEsBtn) {
+    langEsBtn.addEventListener('click', () => {
+      if (activeMeditationLang !== 'es') {
+        stopCurrentMeditationVoice();
+        activeMeditationLang = 'es';
+        localStorage.setItem('far_med_lang', 'es');
+        updateLangButtons();
+        renderMeditationScript();
+      }
+    });
+  }
+
+  if (langCaBtn) {
+    langCaBtn.addEventListener('click', () => {
+      if (activeMeditationLang !== 'ca') {
+        stopCurrentMeditationVoice();
+        activeMeditationLang = 'ca';
+        localStorage.setItem('far_med_lang', 'ca');
+        updateLangButtons();
+        renderMeditationScript();
+      }
+    });
+  }
+
+  // Cercar la millor veu segons l'idioma seleccionat (amb especial cura en la qualitat en espanyol)
+  function getMeditationVoice(lang) {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || !voices.length) return null;
+
+    if (lang === 'es') {
+      // Prioritzar veus naturals i càlides en espanyol (Google, Microsoft Helena, Apple Mónica)
+      const esVoice = voices.find(v => 
+        (v.lang === 'es-ES' || v.lang === 'es_ES') && 
+        /google|helena|mónica|monica|jorge|natural|premium/i.test(v.name)
+      ) || voices.find(v => v.lang === 'es-ES' || v.lang === 'es_ES') || voices.find(v => v.lang.startsWith('es'));
+      return esVoice || voices[0];
+    } else {
+      // Prioritzar català
+      const caVoice = voices.find(v => v.lang.startsWith('ca') || /catal|montserrat|jordi/i.test(v.name));
+      if (caVoice) return caVoice;
+      // Si no hi ha català de qualitat, fer servir la millor veu en espanyol
+      return voices.find(v => v.lang.startsWith('es')) || voices[0];
+    }
+  }
+
+  function speakMeditationStep() {
+    const medData = MEDITATION_SCRIPTS[activeMeditationId];
+    const phrases = activeMeditationLang === 'es' ? medData.es : medData.ca;
+
+    if (!isMeditationRunning || meditationUtteranceIndex >= phrases.length) {
+      finishMeditation();
+      return;
+    }
+
+    const currentPhrase = phrases[meditationUtteranceIndex];
+
+    // Resaltar en pantalla
+    document.querySelectorAll('.med-phrase-item').forEach((el, idx) => {
+      if (idx === meditationUtteranceIndex) {
+        el.classList.add('active');
+        el.classList.remove('completed');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (idx < meditationUtteranceIndex) {
+        el.classList.remove('active');
+        el.classList.add('completed');
+      } else {
+        el.classList.remove('active', 'completed');
+      }
+    });
+
+    if (progressText) {
+      progressText.textContent = activeMeditationLang === 'es'
+        ? `Paso ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira hondo y relaja tu cuerpo...`
+        : `Pas ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira fondo i relaxa el teu cos...`;
+    }
+
+    // Adaptar cercle de respiració si la frase parla de respirar
+    const breathCircle = document.getElementById('nightBreathCircle');
+    const breathText = document.getElementById('nightBreathText');
+    if (breathCircle && breathText) {
+      const lower = currentPhrase.toLowerCase();
+      if (lower.includes('toma aire') || lower.includes('agafa aire') || lower.includes('respira hondo') || lower.includes('respira fondo')) {
+        breathCircle.style.transform = 'scale(1.55)';
+        breathCircle.style.backgroundColor = 'rgba(255, 217, 102, 0.45)';
+        breathText.textContent = activeMeditationLang === 'es' ? '🌸 Toma aire suave por la nariz...' : '🌸 Agafa aire suaument pel nas...';
+      } else if (lower.includes('suelta el aire') || lower.includes('treu l\'aire')) {
+        breathCircle.style.transform = 'scale(1)';
+        breathCircle.style.backgroundColor = 'rgba(114, 239, 221, 0.3)';
+        breathText.textContent = activeMeditationLang === 'es' ? '🍃 Suelta el aire muy despacio por la boca...' : '🍃 Treu l\'aire a poc a poc per la boca...';
+      }
+    }
+
+    const utterance = new SpeechSynthesisUtterance(cleanTextForSpeech(currentPhrase));
+    const voice = getMeditationVoice(activeMeditationLang);
+    if (voice) utterance.voice = voice;
+    utterance.lang = activeMeditationLang === 'es' ? 'es-ES' : (voice ? voice.lang : 'ca-ES');
+    
+    // Configuració de veu ultra-calmada, pausada i acollidora
+    utterance.rate = 0.72; // Ritme relaxant per a induir el son
+    utterance.pitch = 0.93; // To càlid i suau
+    utterance.volume = 0.75; // Volum clar però mai estrident
+
+    utterance.onend = () => {
+      meditationUtteranceIndex++;
+      if (isMeditationRunning) {
+        // Pausa serena de 2.2 segons entre frases perquè l'infant assimili la respiració i la calma
+        meditationPauseTimer = setTimeout(speakMeditationStep, 2200);
+      }
+    };
+
+    utterance.onerror = () => {
+      meditationUtteranceIndex++;
+      if (isMeditationRunning) {
+        meditationPauseTimer = setTimeout(speakMeditationStep, 1000);
+      }
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startMeditation() {
+    if (!('speechSynthesis' in window)) {
+      alert('La síntesi de veu no està disponible al teu navegador, però pots llegir el text acompanyat de la música dolça!');
+      return;
+    }
+
+    stopAllSpeech();
+    isMeditationRunning = true;
+    meditationUtteranceIndex = 0;
+
+    if (playBtn) playBtn.classList.add('hidden');
+    if (stopBtn) stopBtn.classList.remove('hidden');
+    const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
+    if (voiceIndicator) voiceIndicator.classList.remove('hidden');
+
+    // Mantenir o posar en marxa la música suau de meditació i els sons de natura segons la temàtica
+    if (window.calmingAudio) {
+      if (typeof window.calmingAudio.applyMeditationTheme === 'function') {
+        window.calmingAudio.applyMeditationTheme(activeMeditationId);
+      } else if (typeof window.calmingAudio.playMeditationTrack === 'function') {
+        window.calmingAudio.playMeditationTrack();
+      } else {
+        if (!window.calmingAudio.isPlaying) window.calmingAudio.togglePlay();
+        window.calmingAudio.setVolume(0.35);
+      }
+      syncNaturePills();
+    }
+
+    speakMeditationStep();
+  }
+
+  function finishMeditation() {
+    stopCurrentMeditationVoice();
+    
+    // Obtenir temporitzador seleccionat
+    const activeTimerPill = document.querySelector('.timer-pills .timer-pill.active');
+    const mins = activeTimerPill ? parseInt(activeTimerPill.getAttribute('data-minutes'), 10) : 30;
+
+    if (window.calmingAudio && typeof window.calmingAudio.setSleepTimer === 'function' && mins > 0) {
+      window.calmingAudio.setSleepTimer(mins);
+    }
+
+    const doneMsg = activeMeditationLang === 'es'
+      ? '🌟 Meditación completada con éxito. La música seguirá sonando suave para arrullaros... Felices y dulces sueños.'
+      : '🌟 Meditació completada amb èxit! La música dolça seguirà sonant suau per bressolar-vos... Que tingueu uns somnis màgics.';
+
+    alert(doneMsg);
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener('click', startMeditation);
+  }
+
+  if (stopBtn) {
+    stopBtn.addEventListener('click', stopCurrentMeditationVoice);
+  }
+
+  // Sons relaxants de la natura (Brisa, Rierol, Grills, Pluja)
+  const naturePills = document.querySelectorAll('.nature-sound-pills .nature-pill');
+
+  function syncNaturePills() {
+    if (!window.calmingAudio) return;
+    naturePills.forEach(pill => {
+      const type = pill.getAttribute('data-nature');
+      if (typeof window.calmingAudio.isNatureSoundActive === 'function') {
+        const isActive = window.calmingAudio.isNatureSoundActive(type);
+        pill.classList.toggle('active', !!isActive);
+      }
+    });
+  }
+
+  naturePills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const type = pill.getAttribute('data-nature');
+      if (window.calmingAudio && typeof window.calmingAudio.toggleNatureSound === 'function') {
+        const active = window.calmingAudio.toggleNatureSound(type);
+        pill.classList.toggle('active', active);
+      }
+    });
+  });
+
+  // Temporitzador de música
+  timerPills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      timerPills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      const mins = parseInt(pill.getAttribute('data-minutes'), 10);
+      if (window.calmingAudio && typeof window.calmingAudio.setSleepTimer === 'function') {
+        window.calmingAudio.setSleepTimer(mins);
+      }
+    });
+  });
+
+  updateActiveCard();
+  updateLangButtons();
+  renderMeditationScript();
+  syncNaturePills();
 }
 
 /* ============================================================

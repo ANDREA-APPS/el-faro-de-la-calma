@@ -1929,6 +1929,627 @@ body {
   margin-bottom: 4px;
 }
 
+/* ================= NOVES MILLORES VIATGE NOCTURN ================= */
+
+/* 1. Frases Diàries de Connexió (Pas 1) */
+.daily-phrase-card {
+  background: rgba(19, 33, 62, 0.75);
+  border: 1px solid rgba(255, 209, 102, 0.35);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.phrase-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 10px;
+}
+
+.phrase-day-badge {
+  background: rgba(255, 209, 102, 0.18);
+  color: var(--gold-warm);
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 209, 102, 0.3);
+}
+
+.phrase-lang-switch {
+  display: flex;
+  gap: 6px;
+}
+
+.lang-switch-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-switch-btn.active {
+  background: var(--gold-warm);
+  color: #0b111e;
+  border-color: var(--gold-warm);
+  box-shadow: 0 2px 8px rgba(255, 209, 102, 0.4);
+}
+
+.phrase-quote-wrap {
+  position: relative;
+  padding: 10px 18px;
+}
+
+.quote-mark {
+  font-family: Georgia, serif;
+  font-size: 2.8rem;
+  line-height: 1;
+  color: rgba(255, 209, 102, 0.35);
+  user-select: none;
+}
+
+.quote-mark.end {
+  float: right;
+}
+
+.guided-phrase {
+  font-family: 'Fredoka', 'Nunito', sans-serif;
+  font-size: 1.15rem;
+  line-height: 1.7;
+  color: #ffffff;
+  margin: 4px 0;
+  font-style: italic;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+}
+
+.phrase-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.phrase-action-btn {
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.phrase-action-btn.primary {
+  background: rgba(114, 239, 221, 0.18);
+  border: 1px solid var(--teal-calm);
+  color: var(--teal-calm);
+}
+
+.phrase-action-btn.primary:hover {
+  background: rgba(114, 239, 221, 0.3);
+  transform: translateY(-1px);
+}
+
+.phrase-action-btn.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: #e2eafc;
+}
+
+.phrase-action-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+/* 2. Botons i Visor del Cofre Daurat (Pas 2) */
+.chest-buttons-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.chest-buttons-row .action-btn {
+  flex: 1;
+  min-width: 220px;
+}
+
+.view-chest-btn {
+  background: rgba(255, 209, 102, 0.15) !important;
+  border: 1px solid var(--gold-warm) !important;
+  color: var(--gold-warm) !important;
+}
+
+.view-chest-btn:hover {
+  background: rgba(255, 209, 102, 0.28) !important;
+  transform: translateY(-2px);
+}
+
+/* Modal Historial del Cofre */
+.chest-history-card {
+  max-width: 680px !important;
+  border: 1px solid rgba(255, 209, 102, 0.5) !important;
+}
+
+.chest-summary-banner {
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(114, 239, 221, 0.15));
+  border: 1px solid rgba(255, 209, 102, 0.3);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff2cc;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.banner-sparkle {
+  font-size: 1.5rem;
+}
+
+.history-filter-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+  overflow-x: auto;
+}
+
+.filter-tab {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.filter-tab.active {
+  background: var(--gold-warm);
+  color: #0b111e;
+  border-color: var(--gold-warm);
+}
+
+.history-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 48vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.history-day-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 209, 102, 0.25);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  transition: all 0.2s ease;
+}
+
+.history-day-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--gold-warm);
+}
+
+.history-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+  padding-bottom: 6px;
+}
+
+.history-day-date {
+  font-family: 'Fredoka', cursive;
+  font-size: 1rem;
+  color: var(--gold-warm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.history-day-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.history-btn-narrate, .history-btn-del {
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  padding: 4px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: #e2eafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.history-btn-narrate:hover {
+  background: rgba(114, 239, 221, 0.25);
+  color: var(--teal-calm);
+}
+
+.history-btn-del:hover {
+  background: rgba(255, 89, 100, 0.3);
+  color: #ff9fa6;
+}
+
+.history-gifts-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.history-gift-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #f0f4fc;
+}
+
+.history-gift-bullet {
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+
+.history-empty-state {
+  text-align: center;
+  padding: 30px 16px;
+  color: var(--text-muted);
+}
+
+.history-empty-icon {
+  font-size: 2.8rem;
+  margin-bottom: 8px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+/* 3. Selector de les 3 Meditacions i Controls (Pas 3) */
+.meditation-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0 16px;
+}
+
+@media (max-width: 768px) {
+  .meditation-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.med-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.med-card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-2px);
+  border-color: rgba(255, 209, 102, 0.4);
+}
+
+.med-card.active {
+  background: rgba(255, 209, 102, 0.12);
+  border: 2px solid var(--gold-warm);
+  box-shadow: 0 0 20px rgba(255, 209, 102, 0.25);
+}
+
+.med-badge {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  background: linear-gradient(135deg, #ffd166, #ff9f1c);
+  color: #0b111e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+.med-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.med-icon {
+  font-size: 1.4rem;
+}
+
+.med-card h4 {
+  font-family: 'Fredoka', cursive;
+  font-size: 0.98rem;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.med-card.active h4 {
+  color: var(--gold-warm);
+}
+
+.med-summary {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin: 4px 0 8px;
+  flex-grow: 1;
+}
+
+.med-duration {
+  font-size: 0.76rem;
+  color: var(--teal-calm);
+  font-weight: 700;
+}
+
+/* Barra de control d'idioma de meditació */
+.med-lang-control-box {
+  background: rgba(19, 33, 62, 0.6);
+  border: 1px solid rgba(114, 239, 221, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.med-lang-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.med-lang-title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #e2eafc;
+}
+
+.med-lang-hint {
+  font-size: 0.78rem;
+  color: var(--gold-warm);
+}
+
+.med-lang-toggle-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.med-lang-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: #e2eafc;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.med-lang-pill.active {
+  background: linear-gradient(135deg, #72efdd, #48cae4);
+  color: #0b111e;
+  border-color: #72efdd;
+  box-shadow: 0 2px 10px rgba(114, 239, 221, 0.4);
+}
+
+/* Botons de reproducció de meditació */
+.med-controls-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.primary-pulse {
+  animation: medPulse 2.5s infinite ease-in-out;
+}
+
+@keyframes medPulse {
+  0%, 100% { box-shadow: 0 6px 20px rgba(255, 209, 102, 0.35); }
+  50% { box-shadow: 0 8px 30px rgba(255, 209, 102, 0.7); }
+}
+
+.stop-btn {
+  background: rgba(255, 89, 100, 0.2) !important;
+  color: #ff9fa6 !important;
+  border: 1px solid var(--red-volcano) !important;
+}
+
+/* Visor de text dinàmic de la meditació */
+.meditation-script-viewer {
+  max-height: 240px;
+  overflow-y: auto;
+  border-left: 3px solid var(--gold-warm);
+  padding: 12px 16px;
+}
+
+.med-phrase-item {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  transition: all 0.35s ease;
+}
+
+.med-phrase-item.active {
+  background: rgba(255, 209, 102, 0.2);
+  color: #ffffff;
+  font-weight: 700;
+  border-left: 3px solid var(--gold-warm);
+  transform: translateX(4px);
+  text-shadow: 0 1px 6px rgba(255, 209, 102, 0.3);
+}
+
+.med-phrase-item.completed {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Sons Ambientals de la Natura (Brisa, Rierol, Grills, Pluja) */
+.nature-sounds-box {
+  background: rgba(19, 33, 62, 0.65);
+  border: 1px solid rgba(114, 239, 221, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin: 14px 0 16px;
+}
+
+.nature-sounds-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.nature-sounds-title {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--teal-calm);
+}
+
+.nature-sounds-desc {
+  font-size: 0.78rem;
+  color: var(--gold-warm);
+}
+
+.nature-sound-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nature-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: #e2eafc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 18px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.nature-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.nature-pill.active {
+  background: linear-gradient(135deg, rgba(114, 239, 221, 0.3), rgba(72, 202, 228, 0.4));
+  border-color: var(--teal-calm);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(114, 239, 221, 0.4);
+}
+
+.nature-pill.active .pill-icon {
+  transform: scale(1.15);
+}
+
+/* Temporitzador de música per dormir */
+.sleep-timer-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.timer-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.timer-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.timer-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: #e2eafc;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.timer-pill.active {
+  background: var(--gold-warm);
+  color: #0b111e;
+  border-color: var(--gold-warm);
+}
+
 /* ================= FOOTER ================= */
 .app-footer {
   text-align: center;
