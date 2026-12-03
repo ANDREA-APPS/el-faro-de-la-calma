@@ -2649,6 +2649,45 @@ body {
   color: var(--gold-warm);
 }
 
+.med-voice-picker-row {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(11, 17, 30, 0.55);
+  border: 1px solid rgba(114, 239, 221, 0.22);
+  border-radius: 8px;
+}
+
+.med-voice-picker-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--teal-calm);
+  margin-bottom: 6px;
+}
+
+.med-voice-picker-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.med-voice-select {
+  flex: 1 1 200px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(114, 239, 221, 0.3);
+  color: #ffffff;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+}
+
+.med-voice-test-btn {
+  padding: 7px 12px !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap;
+}
+
 .recorder-btn.record:hover {
   transform: scale(1.03);
 }

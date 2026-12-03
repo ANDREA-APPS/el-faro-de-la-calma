@@ -47,23 +47,96 @@ document.addEventListener('DOMContentLoaded', () => {
 let cachedVoices = [];
 let activeSpeakingBtn = null;
 let selectedVoiceName = localStorage.getItem('far_chosen_voice') || null;
+let selectedMedEsVoiceName = localStorage.getItem('far_chosen_med_es_voice') || null;
+let activeMedUtterance = null;
 
 function isMaleVoice(voice) {
   if (!voice) return false;
   const name = voice.name.toLowerCase();
-  return /(jordi|jorge|pau|enrique|david|manuel|diego|carlos|alvaro|miguel|male|hombre|masculino|guy)/i.test(name);
+  return /(jordi|jorge|pau|enrique|david|manuel|diego|carlos|alvaro|miguel|pablo|raul|male|hombre|masculino|guy)/i.test(name);
 }
 
 function isSweetFemaleVoice(voice) {
   if (!voice) return false;
   const name = voice.name.toLowerCase();
-  return /(montserrat|carme|joana|nuria|núria|laura|mònica|monica|helena|elena|lucia|lucía|carmen|paulina|paloma|alba|soledad|rosa|isabel|victoria|mar|ona|female|natural|neural|premium|charlotte)/i.test(name) && !isMaleVoice(voice);
+  return /(montserrat|carme|joana|nuria|núria|laura|mònica|monica|helena|elena|lucia|lucía|carmen|paulina|paloma|alba|soledad|rosa|isabel|victoria|mar|ona|elvira|estrella|conchita|marisol|sofia|sofía|female|natural|neural|premium|enhanced|charlotte|google español)/i.test(name) && !isMaleVoice(voice);
+}
+
+function scoreSpanishMedVoice(v) {
+  let score = 0;
+  const lang = (v.lang || '').toLowerCase();
+  const name = (v.name || '').toLowerCase();
+  if (lang.startsWith('es-es')) score += 25;
+  else if (lang.startsWith('es')) score += 10;
+  else return -1000;
+
+  if (isMaleVoice(v)) score -= 200;
+  if (/(natural|neural|enhanced|premium)/i.test(name)) score += 45;
+  if (/(mónica|monica|elena|helena|lucía|lucia|laura|elvira|estrella|paloma|carmen|conchita|paulina|marisol|sofía|sofia|google español)/i.test(name)) score += 35;
+  if (navigator.onLine === false && v.localService) score += 20;
+  if (v.localService) score += 5;
+  return score;
+}
+
+function getBestSpanishMeditationVoice(preferLocalOnly = false) {
+  if (!('speechSynthesis' in window)) return null;
+  if (!cachedVoices.length) cachedVoices = window.speechSynthesis.getVoices();
+  const voices = cachedVoices;
+  if (!voices || !voices.length) return null;
+
+  if (!preferLocalOnly && selectedMedEsVoiceName) {
+    const chosen = voices.find(v => v.name === selectedMedEsVoiceName && v.lang.toLowerCase().startsWith('es'));
+    if (chosen) return chosen;
+  }
+
+  let esVoices = voices.filter(v => v.lang.toLowerCase().startsWith('es'));
+  if (preferLocalOnly) {
+    const localEs = esVoices.filter(v => v.localService);
+    if (localEs.length) esVoices = localEs;
+  }
+  if (!esVoices.length) return getBestVoice('es');
+
+  esVoices.sort((a, b) => scoreSpanishMedVoice(b) - scoreSpanishMedVoice(a));
+  return esVoices[0] || null;
+}
+
+function updateMedEsVoiceDropdown() {
+  const select = document.getElementById('medEsVoiceSelect');
+  if (!select) return;
+  if (!('speechSynthesis' in window)) {
+    select.innerHTML = '<option value="">Síntesi de veu no disponible</option>';
+    return;
+  }
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices || !voices.length) {
+    select.innerHTML = '<option value="">Carregant veus en castellà...</option>';
+    return;
+  }
+
+  let esVoices = voices.filter(v => v.lang.toLowerCase().startsWith('es'));
+  if (!esVoices.length) esVoices = voices;
+  esVoices.sort((a, b) => scoreSpanishMedVoice(b) - scoreSpanishMedVoice(a));
+
+  const best = getBestSpanishMeditationVoice();
+  const activeName = selectedMedEsVoiceName || (best ? best.name : '');
+
+  select.innerHTML = '';
+  esVoices.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v.name;
+    const isSweet = isSweetFemaleVoice(v);
+    const offlineTag = v.localService ? 'Offline' : 'Red';
+    opt.textContent = `${isSweet ? '🌸 ' : '🔹 '}${v.name} (${v.lang} · ${offlineTag})`;
+    if (v.name === activeName) opt.selected = true;
+    select.appendChild(opt);
+  });
 }
 
 function refreshVoices() {
   if ('speechSynthesis' in window) {
     cachedVoices = window.speechSynthesis.getVoices();
     updateVoiceSelectorDropdown();
+    updateMedEsVoiceDropdown();
   }
 }
 
@@ -1257,6 +1330,7 @@ if (!currentMedMode || !['recorder', 'music-only', 'youtube'].includes(currentMe
 let meditationUtteranceIndex = 0;
 let isMeditationRunning = false;
 let meditationPauseTimer = null;
+let savedAudioPresence = {};
 let momAudioInstance = null;
 let momAudioObjectUrl = null;
 let momMediaRecorder = null;
@@ -1323,6 +1397,7 @@ function stopCurrentMeditationVoice() {
   }
   pauseYouTubeVideo();
   releaseMomAudioInstance();
+  activeMedUtterance = null;
 
   if (window.speechSynthesis) {
     window.speechSynthesis.cancel();
@@ -1397,6 +1472,9 @@ function initGuidedMeditationSubmodule() {
   const importAudioBtn = document.getElementById('importAudioFileBtn');
   const importAudioInput = document.getElementById('importAudioFileInput');
   const mixBgMusicCheckbox = document.getElementById('mixBgMusicWithAudio');
+  const enableMedSpokenCheckbox = document.getElementById('enableMedSpokenVoice');
+  const medEsVoiceSelect = document.getElementById('medEsVoiceSelect');
+  const testMedEsVoiceBtn = document.getElementById('testMedEsVoiceBtn');
   const startRecordBtn = document.getElementById('startMomRecordBtn');
   const stopRecordBtn = document.getElementById('stopMomRecordBtn');
   const playRecordBtn = document.getElementById('playMomRecordBtn');
@@ -1404,6 +1482,57 @@ function initGuidedMeditationSubmodule() {
   const recordStatusBanner = document.getElementById('momRecordingStatusText');
   const recordTimerSpan = document.getElementById('recordTimer');
   const recordFeedback = document.getElementById('momRecordFeedback');
+
+  if (enableMedSpokenCheckbox) {
+    const savedSpoken = localStorage.getItem('far_enable_med_spoken');
+    if (savedSpoken !== null) {
+      enableMedSpokenCheckbox.checked = savedSpoken === 'true';
+    }
+    enableMedSpokenCheckbox.addEventListener('change', () => {
+      localStorage.setItem('far_enable_med_spoken', enableMedSpokenCheckbox.checked ? 'true' : 'false');
+    });
+  }
+
+  updateMedEsVoiceDropdown();
+  if (medEsVoiceSelect) {
+    medEsVoiceSelect.addEventListener('change', (e) => {
+      selectedMedEsVoiceName = e.target.value;
+      localStorage.setItem('far_chosen_med_es_voice', selectedMedEsVoiceName);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+  }
+
+  if (testMedEsVoiceBtn) {
+    testMedEsVoiceBtn.addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.speaking && testMedEsVoiceBtn.classList.contains('speaking')) {
+        window.speechSynthesis.cancel();
+        testMedEsVoiceBtn.classList.remove('speaking');
+        testMedEsVoiceBtn.textContent = '▶️ Provar veu';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const v = getBestSpanishMeditationVoice();
+      const u = new SpeechSynthesisUtterance('Hola Eric, cariño. Respira despacito... cierra los ojos y siente mucha paz.');
+      if (v) u.voice = v;
+      u.lang = v ? v.lang : 'es-ES';
+      u.rate = 0.76;
+      u.pitch = 1.07;
+      u.volume = 0.48;
+      activeMedUtterance = u;
+      testMedEsVoiceBtn.classList.add('speaking');
+      testMedEsVoiceBtn.textContent = '⏹️ Aturar';
+      u.onend = () => {
+        testMedEsVoiceBtn.classList.remove('speaking');
+        testMedEsVoiceBtn.textContent = '▶️ Provar veu';
+      };
+      u.onerror = () => {
+        testMedEsVoiceBtn.classList.remove('speaking');
+        testMedEsVoiceBtn.textContent = '▶️ Provar veu';
+      };
+      window.speechSynthesis.speak(u);
+    });
+  }
 
   if (mixBgMusicCheckbox) {
     const savedMix = localStorage.getItem(`far_mix_bg_${activeMeditationId}`);
@@ -1444,8 +1573,8 @@ function initGuidedMeditationSubmodule() {
     const playBtnText = document.getElementById('voiceGuideBtnText');
     if (playBtnText) {
       if (mode === 'youtube') playBtnText.textContent = 'Posar Música i Guió del Vídeo';
-      else if (mode === 'recorder') playBtnText.textContent = 'Començar Meditació (Sense Internet)';
-      else playBtnText.textContent = 'Començar Música Dolça i Guió';
+      else if (mode === 'recorder') playBtnText.textContent = 'Començar Meditació Guiada';
+      else playBtnText.textContent = 'Escoltar Veu Dolça + Música';
     }
 
     if (mode === 'youtube') {
@@ -1510,6 +1639,7 @@ function initGuidedMeditationSubmodule() {
   async function checkMomRecordingStatus() {
     if (!recordStatusBanner) return;
     const record = await getSavedAudioRecord(activeMeditationId);
+    savedAudioPresence[activeMeditationId] = !!(record && record.blob);
     const medTitle = MEDITATION_SCRIPTS[activeMeditationId] ? MEDITATION_SCRIPTS[activeMeditationId].titleCa : 'aquest conte';
     syncMixToggleForCurrentMed(record);
 
@@ -1524,7 +1654,7 @@ function initGuidedMeditationSubmodule() {
       if (deleteRecordBtn) deleteRecordBtn.classList.remove('hidden');
       if (startRecordBtn) startRecordBtn.textContent = '🔄 Tornar a Gravar Veu';
     } else {
-      recordStatusBanner.innerHTML = `🌙 <strong>"${medTitle}"</strong> utilitza la seva melodia dolça pròpia de l'app (sense internet). També pots <em>importar un MP3</em> o <em>gravar la teva veu</em> aquí baix!`;
+      recordStatusBanner.innerHTML = `🌙 <strong>"${medTitle}"</strong> està a punt amb la seva melodia pròpia + veu dolça guiada en castellà. També pots <em>importar un MP3</em> o <em>gravar la teva veu</em>!`;
       if (playRecordBtn) playRecordBtn.classList.add('hidden');
       if (deleteRecordBtn) deleteRecordBtn.classList.add('hidden');
       if (startRecordBtn) startRecordBtn.textContent = '🔴 Gravar la Meva Veu';
@@ -1762,6 +1892,40 @@ function initGuidedMeditationSubmodule() {
     });
   }
 
+  function highlightPhraseAndBreath(idx, currentPhrase, phrasesLength, medData, labelPrefix = '') {
+    document.querySelectorAll('.med-phrase-item').forEach((el, i) => {
+      if (i === idx) {
+        el.classList.add('active');
+        el.classList.remove('completed');
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (i < idx) {
+        el.classList.remove('active');
+        el.classList.add('completed');
+      } else {
+        el.classList.remove('active', 'completed');
+      }
+    });
+
+    if (progressText && currentMedMode !== 'youtube') {
+      progressText.textContent = `${labelPrefix}${medData.titleEs} · Paso ${idx + 1} de ${phrasesLength}`;
+    }
+
+    const breathCircle = document.getElementById('nightBreathCircle');
+    const breathText = document.getElementById('nightBreathText');
+    if (breathCircle && breathText) {
+      const lower = currentPhrase.toLowerCase();
+      if (lower.includes('toma aire') || lower.includes('agafa aire') || lower.includes('respira')) {
+        breathCircle.style.transform = 'scale(1.55)';
+        breathCircle.style.backgroundColor = 'rgba(255, 217, 102, 0.45)';
+        breathText.textContent = activeMeditationLang === 'es' ? '🌸 Toma aire suave por la nariz...' : '🌸 Agafa aire suaument pel nas...';
+      } else if (lower.includes('suelta el aire') || lower.includes('treu l\'aire')) {
+        breathCircle.style.transform = 'scale(1)';
+        breathCircle.style.backgroundColor = 'rgba(114, 239, 221, 0.3)';
+        breathText.textContent = activeMeditationLang === 'es' ? '🍃 Suelta el aire muy despacio por la boca...' : '🍃 Treu l\'aire a poc a poc per la boca...';
+      }
+    }
+  }
+
   function stepMeditationSilently() {
     const medData = MEDITATION_SCRIPTS[activeMeditationId];
     if (!medData) return;
@@ -1775,48 +1939,82 @@ function initGuidedMeditationSubmodule() {
     }
 
     const currentPhrase = phrases[meditationUtteranceIndex];
-
-    // Resaltar en pantalla
-    document.querySelectorAll('.med-phrase-item').forEach((el, idx) => {
-      if (idx === meditationUtteranceIndex) {
-        el.classList.add('active');
-        el.classList.remove('completed');
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } else if (idx < meditationUtteranceIndex) {
-        el.classList.remove('active');
-        el.classList.add('completed');
-      } else {
-        el.classList.remove('active', 'completed');
-      }
-    });
-
-    if (progressText && currentMedMode !== 'youtube') {
-      progressText.textContent = activeMeditationLang === 'es'
-        ? `${medData.titleEs} · Paso ${meditationUtteranceIndex + 1} de ${phrases.length}`
-        : `${medData.titleCa} · Pas ${meditationUtteranceIndex + 1} de ${phrases.length}`;
-    }
-
-    // Adaptar cercle de respiració
-    const breathCircle = document.getElementById('nightBreathCircle');
-    const breathText = document.getElementById('nightBreathText');
-    if (breathCircle && breathText) {
-      const lower = currentPhrase.toLowerCase();
-      if (lower.includes('toma aire') || lower.includes('agafa aire') || lower.includes('respira hondo') || lower.includes('respira fondo')) {
-        breathCircle.style.transform = 'scale(1.55)';
-        breathCircle.style.backgroundColor = 'rgba(255, 217, 102, 0.45)';
-        breathText.textContent = activeMeditationLang === 'es' ? '🌸 Toma aire suave por la nariz...' : '🌸 Agafa aire suaument pel nas...';
-      } else if (lower.includes('suelta el aire') || lower.includes('treu l\'aire')) {
-        breathCircle.style.transform = 'scale(1)';
-        breathCircle.style.backgroundColor = 'rgba(114, 239, 221, 0.3)';
-        breathText.textContent = activeMeditationLang === 'es' ? '🍃 Suelta el aire muy despacio por la boca...' : '🍃 Treu l\'aire a poc a poc per la boca...';
-      }
-    }
+    highlightPhraseAndBreath(meditationUtteranceIndex, currentPhrase, phrases.length, medData);
 
     meditationUtteranceIndex++;
     if (isMeditationRunning) {
-      // 8 segons de calma per frase perquè la mare llegeixi o s'escolti la calma
       meditationPauseTimer = setTimeout(stepMeditationSilently, 8000);
     }
+  }
+
+  function stepMeditationWithSpanishVoice(forceLocalVoice = false) {
+    const medData = MEDITATION_SCRIPTS[activeMeditationId];
+    if (!medData) return;
+    const esPhrases = medData.es; // Sempre narrem en castellà perquè soni dolç i clar
+
+    if (!isMeditationRunning || meditationUtteranceIndex >= esPhrases.length) {
+      finishMeditation();
+      return;
+    }
+
+    const currentIdx = meditationUtteranceIndex;
+    const spokenPhrase = esPhrases[currentIdx];
+    const displayPhrases = activeMeditationLang === 'es' ? medData.es : medData.ca;
+    const displayPhrase = displayPhrases[currentIdx] || spokenPhrase;
+
+    highlightPhraseAndBreath(currentIdx, displayPhrase, esPhrases.length, medData, '🗣️ ');
+
+    if (!('speechSynthesis' in window)) {
+      stepMeditationSilently();
+      return;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+    } catch(e) {}
+
+    const utterance = new SpeechSynthesisUtterance(spokenPhrase);
+    const voice = getBestSpanishMeditationVoice(forceLocalVoice || navigator.onLine === false);
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice ? voice.lang : 'es-ES';
+    utterance.rate = 0.76;   // Ritme dolç, tranquil i pausat
+    utterance.pitch = 1.07;  // To suau i càlid sense estridències
+    utterance.volume = 0.42; // Veu suau perquè la melodia acaroni l'Eric
+
+    activeMedUtterance = utterance;
+    let handled = false;
+    let safetyTimer = null;
+
+    const scheduleNext = () => {
+      if (handled) return;
+      handled = true;
+      if (safetyTimer) clearTimeout(safetyTimer);
+      if (!isMeditationRunning) return;
+      meditationUtteranceIndex++;
+      // Pausa llarga i relaxant entre frases (més llarga en respiracions)
+      const lower = spokenPhrase.toLowerCase();
+      const pauseMs = (lower.includes('respira') || lower.includes('aire') || lower.includes('duerme')) ? 4800 : 3500;
+      meditationPauseTimer = setTimeout(() => {
+        if (isMeditationRunning) stepMeditationWithSpanishVoice(forceLocalVoice);
+      }, pauseMs);
+    };
+
+    utterance.onend = scheduleNext;
+    utterance.onerror = () => {
+      if (handled) return;
+      // Si falla una veu online sense internet, reintentar un cop amb veu local
+      if (!forceLocalVoice) {
+        handled = true;
+        if (safetyTimer) clearTimeout(safetyTimer);
+        stepMeditationWithSpanishVoice(true);
+      } else {
+        scheduleNext();
+      }
+    };
+
+    // Temporitzador de seguretat per si algun navegador mòbil no dispara onend
+    safetyTimer = setTimeout(scheduleNext, 18000);
+    window.speechSynthesis.speak(utterance);
   }
 
   async function startMeditation() {
@@ -1831,6 +2029,7 @@ function initGuidedMeditationSubmodule() {
 
     const medData = MEDITATION_SCRIPTS[activeMeditationId] || MEDITATION_SCRIPTS.cloud;
     const medTitle = activeMeditationLang === 'es' ? medData.titleEs : medData.titleCa;
+    const spokenEnabled = enableMedSpokenCheckbox ? enableMedSpokenCheckbox.checked : true;
 
     if (currentMedMode === 'youtube') {
       if (window.calmingAudio) {
@@ -1847,15 +2046,29 @@ function initGuidedMeditationSubmodule() {
       }
       stepMeditationSilently();
     } else if (currentMedMode === 'recorder') {
+      // Si sabem de forma síncrona que no hi ha MP3/gravació guardada, arranquem de seguida sense await perquè Safari/mòbil no perdi el gest d'usuari
+      if (!savedAudioPresence[activeMeditationId]) {
+        if (window.calmingAudio) {
+          window.calmingAudio.applyMeditationTheme(activeMeditationId);
+          window.calmingAudio.setVolume(0.78);
+          syncNaturePills();
+        }
+        if (spokenEnabled) {
+          stepMeditationWithSpanishVoice();
+        } else {
+          stepMeditationSilently();
+        }
+        return;
+      }
+
       const record = await getSavedAudioRecord(activeMeditationId);
       const shouldMixMusic = mixBgMusicCheckbox ? mixBgMusicCheckbox.checked : true;
 
       if (record && record.blob) {
-        // Àudio propi guardat (MP3 importat o veu de la mare gravada) -> 100% offline i pantalla bloquejada
         if (window.calmingAudio) {
           if (shouldMixMusic) {
             window.calmingAudio.applyMeditationTheme(activeMeditationId);
-            window.calmingAudio.setVolume(record.sourceType === 'file' ? 0.28 : 0.35);
+            window.calmingAudio.setVolume(record.sourceType === 'file' ? 0.30 : 0.40);
             syncNaturePills();
           } else {
             window.calmingAudio.stop();
@@ -1873,10 +2086,9 @@ function initGuidedMeditationSubmodule() {
 
         momAudioInstance.onended = () => {
           if (isMeditationRunning) {
-            // Quan acaba l'àudio propi, si no estava sonant la música dolça, engegar-la suau per continuar dormint
             if (window.calmingAudio && !window.calmingAudio.isPlaying) {
               window.calmingAudio.applyMeditationTheme(activeMeditationId);
-              window.calmingAudio.setVolume(0.55);
+              window.calmingAudio.setVolume(0.65);
               syncNaturePills();
             }
             finishMeditation();
@@ -1885,20 +2097,30 @@ function initGuidedMeditationSubmodule() {
 
         stepMeditationSilently();
       } else {
-        // No hi ha MP3 ni gravació guardada encara -> arrencar música dolça temàtica pròpia de la meditació escollida
+        // Sense MP3 ni gravació guardada encara -> música pròpia de la meditació + veu dolça pausada en castellà!
         if (window.calmingAudio) {
           window.calmingAudio.applyMeditationTheme(activeMeditationId);
+          window.calmingAudio.setVolume(0.78);
           syncNaturePills();
         }
-        stepMeditationSilently();
+        if (spokenEnabled) {
+          stepMeditationWithSpanishVoice();
+        } else {
+          stepMeditationSilently();
+        }
       }
     } else {
-      // Mode 'music-only' -> 100% offline i amb pantalla bloquejada
+      // Mode 'music-only' -> Veu Dolça en Castellà + Música Pròpia de la Meditació
       if (window.calmingAudio) {
         window.calmingAudio.applyMeditationTheme(activeMeditationId);
+        window.calmingAudio.setVolume(0.78);
         syncNaturePills();
       }
-      stepMeditationSilently();
+      if (spokenEnabled) {
+        stepMeditationWithSpanishVoice();
+      } else {
+        stepMeditationSilently();
+      }
     }
   }
 
@@ -1971,7 +2193,7 @@ function initGuidedMeditationSubmodule() {
   const forceUpdateBtn = document.getElementById('forceUpdateAppBtn');
   if (forceUpdateBtn) {
     forceUpdateBtn.addEventListener('click', async () => {
-      if (confirm('Vols recarregar l\'aplicació amb l\'última versió neta (v2.2.0)?')) {
+      if (confirm('Vols recarregar l\'aplicació amb l\'última versió neta (v2.3.0)?')) {
         if ('serviceWorker' in navigator) {
           try {
             const registrations = await navigator.serviceWorker.getRegistrations();

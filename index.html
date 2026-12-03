@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2.2.0">
+  <link rel="stylesheet" href="style.css?v=2.3.0">
 </head>
 <body>
   <!-- Fons dinàmic amb cel estrellat i far -->
@@ -270,7 +270,7 @@
                     🏡 Àudio Propi Offline (MP3 / Veu)
                   </button>
                   <button type="button" class="med-mode-tab" data-mode="music-only">
-                    🎵 Només Música i Guió (Offline)
+                    🗣️ Veu Dolça + Música (Castellà)
                   </button>
                   <button type="button" class="med-mode-tab" data-mode="youtube">
                     🌐 Vídeo YouTube (Amb Internet)
@@ -319,13 +319,28 @@
                 <div id="momRecordFeedback" class="record-feedback hidden"></div>
               </div>
 
-              <!-- Panell 2: Mode Només Música Dolça i Lectura Amorosa (Offline) -->
+              <!-- Panell 2: Veu Dolça Pausada en Castellà + Música Pròpia de Cada Meditació -->
               <div class="music-only-box med-mode-panel hidden" id="musicOnlyCard">
                 <div class="music-only-banner">
-                  <span class="music-only-icon">🎵✨</span>
+                  <span class="music-only-icon">🗣️✨</span>
                   <div>
-                    <h4>Música de Bressol Pròpia de l'App (100% Sense Internet)</h4>
-                    <p>Cada meditació té la seva pròpia melodia dolça i sons de natura que segueixen sonant encara que bloquegis la pantalla del mòbil. Llegeix les frases que s'il·luminen al seu ritme o deixa sonar la música per adormir-se.</p>
+                    <h4>Veu Dolça i Pausada en Castellà + Música Pròpia (100% Sense Internet)</h4>
+                    <p>Cada meditació té la seva pròpia melodia diferent i una veu dolça i tranquil·la en castellà que va guiant l'Eric pas a pas sense presses.</p>
+                  </div>
+                </div>
+
+                <label class="mix-music-toggle" for="enableMedSpokenVoice">
+                  <input type="checkbox" id="enableMedSpokenVoice" checked>
+                  <span>🗣️ Escoltar la veu guiada dolça i pausada en castellà <em>(desmarca-ho si només vols música per llegir-li tu)</em></span>
+                </label>
+
+                <div class="med-voice-picker-row">
+                  <label for="medEsVoiceSelect" class="med-voice-picker-label">🎙️ Veu castellana del teu mòbil:</label>
+                  <div class="med-voice-picker-controls">
+                    <select id="medEsVoiceSelect" class="med-voice-select">
+                      <option value="">Cercant veus dolces en castellà...</option>
+                    </select>
+                    <button type="button" id="testMedEsVoiceBtn" class="action-btn med-voice-test-btn">▶️ Provar veu</button>
                   </div>
                 </div>
               </div>
@@ -1157,7 +1172,7 @@
       <p>Fet amb amor infinit per acompanyar-vos cada nit en el vostre camí de calma i alegria. 🏮✨</p>
       <div class="cache-refresh-wrap">
         <button type="button" id="forceUpdateAppBtn" class="clean-cache-btn">
-          🔄 Si el mòbil mostra alguna cosa antiga, toca aquí per actualitzar (v2.2.0)
+          🔄 Si el mòbil mostra alguna cosa antiga, toca aquí per actualitzar (v2.3.0)
         </button>
       </div>
     </footer>
@@ -1166,8 +1181,8 @@
 
   <!-- Scripts amb control de versió per evitar memòria cau antiga -->
   <script src="https://www.youtube.com/iframe_api" async defer></script>
-  <script src="audio.js?v=2.2.0"></script>
-  <script src="app.js?v=2.2.0"></script>
+  <script src="audio.js?v=2.3.0"></script>
+  <script src="app.js?v=2.3.0"></script>
   <script>
     // Forçar actualització immediata del Service Worker i buidar qualsevol cau antiga
     if ('serviceWorker' in navigator) {
@@ -1183,7 +1198,7 @@
                   if ('caches' in window) {
                     caches.keys().then((names) => {
                       names.forEach((name) => {
-                        if (name !== 'el-faro-calma-v2.2.0') caches.delete(name);
+                        if (name !== 'el-faro-calma-v2.3.0') caches.delete(name);
                       });
                     });
                   }

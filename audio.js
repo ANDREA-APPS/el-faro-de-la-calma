@@ -71,33 +71,46 @@ class CalmingAudioEngine {
       },
       {
         id: 'campanes_pau',
-        name: 'L\'Escut de Llum: Campanetes de Pau 🕊️',
-        tempoSec: 1.75,
+        name: 'L\'Escut de Llum: Bols Tibetans i Pau Daurada 🛡️',
+        timbre: 'bowl',
+        tempoSec: 2.5,
+        stepBeats: [1, 1, 1, 1.5, 1, 1, 1, 1.5],
+        // Escala de Re Major serena amb ressonància càlida de bol tibetà
         notes: [
-          523.25, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25,
-          587.33, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25, 392.00
+          293.66, 440.00, 369.99, 587.33,
+          493.88, 440.00, 369.99, 293.66
         ],
-        chord: [130.81, 164.81, 196.00, 261.63]
+        chord: [146.83, 220.00, 293.66]
       },
       {
         id: 'meditacio_profunda',
-        name: 'Núvol de Cotó i Somnis Dolços (Meditació) ☁️',
-        tempoSec: 1.85,
+        name: 'Núvol de Cotó: Bressol Celestial Suau ☁️',
+        timbre: 'celesta',
+        tempoSec: 1.15,
+        stepBeats: [1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2],
+        // Vals mecedor 3/4 en Fa Major (Fa-La-Do) dolç i somiador
         notes: [
-          392.00, 440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00,
-          329.63, 392.00, 523.25, 659.25, 523.25, 440.00, 392.00, 261.63
+          349.23, 440.00, 523.25,
+          698.46, 587.33, 523.25,
+          466.16, 440.00, 392.00,
+          440.00, 523.25, 349.23
         ],
-        chord: [130.81, 164.81, 196.00, 261.63]
+        chord: [174.61, 220.00, 261.63]
       },
       {
         id: 'bosc_magic',
-        name: 'El Bosc Secret dels Estels: Pau Natural 🌲🍃',
-        tempoSec: 1.7,
+        name: 'El Bosc Màgic: Arpa dels Estels i Aigua 🌲',
+        timbre: 'harp',
+        tempoSec: 0.9,
+        stepBeats: [1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2, 1, 1, 1, 2],
+        // Arpa fluida en Sol Major / Mi menor pentatònica del bosc
         notes: [
-          329.63, 392.00, 440.00, 493.88, 587.33, 493.88, 440.00, 392.00,
-          293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 246.94
+          392.00, 493.88, 587.33, 783.99,
+          659.25, 587.33, 493.88, 392.00,
+          329.63, 392.00, 493.88, 659.25,
+          587.33, 493.88, 440.00, 392.00
         ],
-        chord: [123.47, 164.81, 196.00, 246.94]
+        chord: [196.00, 246.94, 293.66]
       }
     ];
 
@@ -201,30 +214,42 @@ class CalmingAudioEngine {
     }
 
     const sr = 22050;
-    const stepSamples = Math.floor(track.tempoSec * sr);
-    const totalSamples = track.notes.length * stepSamples;
+    const baseStepSamples = Math.floor(track.tempoSec * sr);
+    const beats = track.stepBeats || track.notes.map(() => 1);
+    const noteStarts = [];
+    let cursor = 0;
+    for (let idx = 0; idx < track.notes.length; idx++) {
+      noteStarts.push(cursor);
+      cursor += Math.floor((beats[idx] || 1) * baseStepSamples);
+    }
+
+    const totalSamples = cursor;
     const samples = new Float32Array(totalSamples);
     const twoPi = Math.PI * 2;
+    const timbre = track.timbre || 'celesta';
 
-    // 1. Coixí harmònic càlid (amb cicles ajustats al llarg exacte del bucle per evitar clics)
+    // 1. Coixí harmònic càlid adaptat al timbre de la pista
     const totalDurationSec = totalSamples / sr;
+    const padBaseAmp = timbre === 'bowl' ? 0.058 : (timbre === 'harp' ? 0.036 : 0.048);
     track.chord.forEach((freq) => {
       const exactFreq = Math.max(1, Math.round(freq * totalDurationSec)) / totalDurationSec;
-      const amp = 0.048 / track.chord.length * 3;
+      const amp = (padBaseAmp / track.chord.length) * 3;
       for (let i = 0; i < totalSamples; i++) {
         const t = i / sr;
-        // Respiració suau sincronitzada amb el bucle
-        const swell = 0.78 + 0.22 * Math.sin(twoPi * (t / totalDurationSec) * 2);
+        const swell = 0.72 + 0.28 * Math.sin(twoPi * (t / totalDurationSec) * 2);
         samples[i] += Math.sin(twoPi * exactFreq * t) * amp * swell;
       }
     });
 
-    // 2. Notes de capseta de música / celesta dolça amb envolupant suau i embolcall circular
-    const noteDurationSamples = Math.floor(2.6 * sr);
-    const attackSamples = Math.floor(0.032 * sr);
+    // 2. Notes segons el timbre propi de cada meditació ('celesta', 'bowl', 'harp')
+    const noteDurSec = timbre === 'bowl' ? 4.8 : (timbre === 'harp' ? 2.2 : 2.8);
+    const noteDurationSamples = Math.floor(noteDurSec * sr);
+    const attackSec = timbre === 'bowl' ? 0.09 : (timbre === 'harp' ? 0.015 : 0.035);
+    const attackSamples = Math.floor(attackSec * sr);
+    const decayRate = timbre === 'bowl' ? 0.85 : (timbre === 'harp' ? 2.6 : 1.9);
 
     track.notes.forEach((freq, noteIdx) => {
-      const startSample = noteIdx * stepSamples;
+      const startSample = noteStarts[noteIdx];
       for (let k = 0; k < noteDurationSamples; k++) {
         const tNote = k / sr;
         let env = 0;
@@ -232,12 +257,25 @@ class CalmingAudioEngine {
           env = k / attackSamples;
         } else {
           const decayTime = (k - attackSamples) / sr;
-          env = Math.exp(-decayTime * 2.15);
+          env = Math.exp(-decayTime * decayRate);
         }
 
-        // Fonamental pura + segon harmònic molt subtil per a brillantor dolça
-        const wave = Math.sin(twoPi * freq * tNote) * 0.16 +
-                     Math.sin(twoPi * (freq * 2) * tNote) * 0.032 * Math.exp(-tNote * 4.0);
+        let wave = 0;
+        if (timbre === 'bowl') {
+          // Bol tibetà càlid amb lleuger batement relaxant i harmònic greu
+          wave = Math.sin(twoPi * freq * tNote) * 0.25 +
+                 Math.sin(twoPi * (freq + 1.1) * tNote) * 0.09 +
+                 Math.sin(twoPi * (freq * 0.5) * tNote) * 0.07 * Math.exp(-tNote * 0.5);
+        } else if (timbre === 'harp') {
+          // Arpa de fusta dolça amb harmònics càlids que s'apaguen suau
+          wave = Math.sin(twoPi * freq * tNote) * 0.27 +
+                 Math.sin(twoPi * (freq * 2) * tNote) * 0.075 * Math.exp(-tNote * 5.0) +
+                 Math.sin(twoPi * (freq * 3) * tNote) * 0.025 * Math.exp(-tNote * 9.0);
+        } else {
+          // Celesta / capseta de música cristal·lina
+          wave = Math.sin(twoPi * freq * tNote) * 0.26 +
+                 Math.sin(twoPi * (freq * 2) * tNote) * 0.06 * Math.exp(-tNote * 3.5);
+        }
 
         const targetIdx = (startSample + k) % totalSamples;
         samples[targetIdx] += wave * env;
@@ -458,13 +496,11 @@ class CalmingAudioEngine {
       const idx = this.tracks.findIndex(t => t.id === 'bosc_magic');
       this.setVolume(0.85);
       this.playTrack(idx !== -1 ? idx : 0);
-      this.startWind();
       this.startRiver();
     } else if (medId === 'shield') {
       const idx = this.tracks.findIndex(t => t.id === 'campanes_pau');
       this.setVolume(0.85);
       this.playTrack(idx !== -1 ? idx : 0);
-      this.startWind();
     } else {
       // 'cloud' per defecte
       const idx = this.tracks.findIndex(t => t.id === 'meditacio_profunda');
