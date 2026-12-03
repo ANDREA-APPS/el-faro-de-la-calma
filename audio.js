@@ -1,7 +1,8 @@
 /**
  * audio.js - Motor de melodies dolces i cançons de bressol pures
- * Sense cap soroll blanc, sense xiulets ni ones estranyes.
- * 100% notes musicals pures estil capseta de música, celesta i arpa suau.
+ * Genera àudio real en memòria (WAV sense connexió) reproduït mitjançant
+ * reproductor natiu <audio> + Media Session API perquè funcioni 100% sense
+ * internet i NO s'apagui quan bloqueges la pantalla del mòbil.
  */
 
 class CalmingAudioEngine {
@@ -10,116 +11,336 @@ class CalmingAudioEngine {
     this.isPlaying = false;
     this.currentTrackIndex = 0;
     this.masterGain = null;
-    this.melodyTimer = null;
-    this.padOscs = [];
     this.volume = 0.85;
-    this.stepIndex = 0;
     this.sleepTimerTimeout = null;
     this.sleepTimerMinutes = 0;
-    this.pinkNoiseBuffer = null;
-    this.natureNodes = {
+    this.fadeInterval = null;
+
+    // Reproductor principal d'àudio natiu (segueix sonant amb pantalla bloquejada)
+    this.bgAudio = new Audio();
+    this.bgAudio.loop = true;
+    this.bgAudio.preload = 'auto';
+    this.bgAudio.volume = this.volume;
+
+    // Caché en memòria de les pistes sintetitzades en format WAV
+    this.renderedTrackUrls = {};
+    this.renderedNatureUrls = {};
+
+    // Reproductors natius independents per a sons suaus de natura
+    this.natureAudios = {
       wind: null,
       river: null,
       rain: null,
       crickets: null
     };
 
-    // 4 Melodies musicals dolces i reconfortants en català
+    // Callbacks opcionals de sincronització amb la UI
+    this.onUiSync = null;
+
+    // 6 Melodies musicals dolces i reconfortants
     this.tracks = [
       {
         id: 'capseta_fades',
         name: 'Capseta de Música de les Fades 🧚',
-        tempo: 2200,
-        // Melodia dolça de bressol pentatònica
+        tempoSec: 1.45,
         notes: [
-          523.25, 523.25, 783.99, 783.99, 880.00, 880.00, 783.99,
-          698.46, 698.46, 659.25, 659.25, 587.33, 587.33, 523.25,
-          783.99, 783.99, 698.46, 698.46, 659.25, 659.25, 587.33
+          523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 523.25,
+          698.46, 587.33, 659.25, 523.25, 587.33, 659.25, 587.33, 523.25
         ],
-        chord: [130.81, 196.00, 261.63] // Do Major càlid
+        chord: [130.81, 196.00, 261.63]
       },
       {
         id: 'bressol_brahms',
         name: 'El Somni del Petit Valent (Cançó de Bressol) 🌙',
-        tempo: 2400,
-        // Adaptació bressol clàssica suau
+        tempoSec: 1.5,
         notes: [
           659.25, 659.25, 783.99, 659.25, 659.25, 783.99, 659.25, 783.99,
-          1046.50, 987.77, 880.00, 880.00, 783.99, 587.33, 659.25, 698.46,
-          587.33, 587.33, 659.25, 698.46, 783.99, 880.00, 659.25, 523.25
+          1046.50, 987.77, 880.00, 783.99, 587.33, 659.25, 698.46, 523.25
         ],
-        chord: [174.61, 220.00, 261.63] // Fa Major dolç
+        chord: [174.61, 220.00, 261.63]
       },
       {
         id: 'arpa_estels',
         name: 'Arpa Màgica dels Estels 🌟',
-        tempo: 1900,
-        // Arpegi fluid d'arpa celestial
+        tempoSec: 1.25,
         notes: [
           349.23, 440.00, 523.25, 698.46, 880.00, 698.46, 523.25, 440.00,
-          392.00, 493.88, 587.33, 783.99, 987.77, 783.99, 587.33, 493.88,
-          329.63, 392.00, 523.25, 659.25, 783.99, 659.25, 523.25, 392.00
+          392.00, 493.88, 587.33, 783.99, 659.25, 523.25, 440.00, 392.00
         ],
-        chord: [146.83, 220.00, 293.66] // Re menor suau i reconfortant
+        chord: [146.83, 220.00, 293.66]
       },
       {
         id: 'campanes_pau',
-        name: 'Campanetes de la Lluna i Pau 🕊️',
-        tempo: 2600,
-        // Notes espaiades molt relaxants
+        name: 'L\'Escut de Llum: Campanetes de Pau 🕊️',
+        tempoSec: 1.75,
         notes: [
           523.25, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99, 659.25,
-          587.33, 783.99, 880.00, 1174.66, 880.00, 783.99, 587.33, 523.25
+          587.33, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25, 392.00
         ],
-        chord: [130.81, 164.81, 196.00] // Do Major profund
+        chord: [130.81, 164.81, 196.00, 261.63]
       },
       {
         id: 'meditacio_profunda',
-        name: 'Núvol de Cotó i Somnis Dolços (Meditació) 🌌',
-        tempo: 3300,
-        // Harmonia ultra-lenta, relaxant i càlida pentatònica
+        name: 'Núvol de Cotó i Somnis Dolços (Meditació) ☁️',
+        tempoSec: 1.85,
         notes: [
           392.00, 440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 440.00,
-          329.63, 392.00, 523.25, 659.25, 523.25, 392.00, 329.63, 261.63
+          329.63, 392.00, 523.25, 659.25, 523.25, 440.00, 392.00, 261.63
         ],
-        chord: [130.81, 164.81, 196.00, 261.63] // Do Major serè i profund
+        chord: [130.81, 164.81, 196.00, 261.63]
       },
       {
         id: 'bosc_magic',
-        name: 'El Bosc Secret dels Estels: Brisa, Rierol i Pau 🌲🍃',
-        tempo: 3200,
-        // Melodia pentatònica de fusta, aigua i campanes del bosc
+        name: 'El Bosc Secret dels Estels: Pau Natural 🌲🍃',
+        tempoSec: 1.7,
         notes: [
           329.63, 392.00, 440.00, 493.88, 587.33, 493.88, 440.00, 392.00,
           293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66, 246.94
         ],
-        chord: [123.47, 164.81, 196.00, 246.94] // Mi menor 7 càlid i vegetal
+        chord: [123.47, 164.81, 196.00, 246.94]
       }
     ];
+
+    this.setupMediaSessionHandlers();
   }
 
   initContext() {
     if (!this.ctx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioContext();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-      this.masterGain.connect(this.ctx.destination);
+      if (AudioContext) {
+        this.ctx = new AudioContext();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
+        this.masterGain.connect(this.ctx.destination);
+      }
     }
-    if (this.ctx.state === 'suspended') {
-      this.ctx.resume();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
     }
+  }
+
+  setupMediaSessionHandlers() {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (!this.isPlaying) {
+          this.playTrack(this.currentTrackIndex);
+          if (this.onUiSync) this.onUiSync(true, this.tracks[this.currentTrackIndex]);
+        }
+      });
+      navigator.mediaSession.setActionHandler('pause', () => {
+        this.stop();
+        if (this.onUiSync) this.onUiSync(false, this.tracks[this.currentTrackIndex]);
+      });
+      navigator.mediaSession.setActionHandler('stop', () => {
+        this.stop();
+        if (this.onUiSync) this.onUiSync(false, this.tracks[this.currentTrackIndex]);
+      });
+    } catch (e) {}
+  }
+
+  updateMediaMetadata(title, subtitle = 'El Far de la Calma - Somnis per a l\'Eric') {
+    if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: title,
+        artist: subtitle,
+        album: 'El Far de la Calma (Offline)'
+      });
+      navigator.mediaSession.playbackState = 'playing';
+    } catch (e) {}
+  }
+
+  /**
+   * Codifica un Float32Array (-1..1) en un Blob WAV de 16 bits sense compressió
+   */
+  encodeFloat32ToWavBlob(samples, sampleRate) {
+    const numSamples = samples.length;
+    const dataLength = numSamples * 2;
+    const buffer = new ArrayBuffer(44 + dataLength);
+    const view = new DataView(buffer);
+
+    const writeString = (offset, str) => {
+      for (let i = 0; i < str.length; i++) {
+        view.setUint8(offset + i, str.charCodeAt(i));
+      }
+    };
+
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + dataLength, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);       // Subchunk1Size (16 per PCM)
+    view.setUint16(20, 1, true);        // AudioFormat (1 = PCM)
+    view.setUint16(22, 1, true);        // NumChannels (1 = mono)
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true); // ByteRate
+    view.setUint16(32, 2, true);        // BlockAlign
+    view.setUint16(34, 16, true);       // BitsPerSample
+    writeString(36, 'data');
+    view.setUint32(40, dataLength, true);
+
+    let offset = 44;
+    for (let i = 0; i < numSamples; i++) {
+      let s = samples[i];
+      if (s > 1) s = 1;
+      else if (s < -1) s = -1;
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  /**
+   * Sintetitza un bucle musical perfecte sense salts ni clics per a la pista triada
+   */
+  getOrRenderTrackUrl(track) {
+    if (this.renderedTrackUrls[track.id]) {
+      return this.renderedTrackUrls[track.id];
+    }
+
+    const sr = 22050;
+    const stepSamples = Math.floor(track.tempoSec * sr);
+    const totalSamples = track.notes.length * stepSamples;
+    const samples = new Float32Array(totalSamples);
+    const twoPi = Math.PI * 2;
+
+    // 1. Coixí harmònic càlid (amb cicles ajustats al llarg exacte del bucle per evitar clics)
+    const totalDurationSec = totalSamples / sr;
+    track.chord.forEach((freq) => {
+      const exactFreq = Math.max(1, Math.round(freq * totalDurationSec)) / totalDurationSec;
+      const amp = 0.048 / track.chord.length * 3;
+      for (let i = 0; i < totalSamples; i++) {
+        const t = i / sr;
+        // Respiració suau sincronitzada amb el bucle
+        const swell = 0.78 + 0.22 * Math.sin(twoPi * (t / totalDurationSec) * 2);
+        samples[i] += Math.sin(twoPi * exactFreq * t) * amp * swell;
+      }
+    });
+
+    // 2. Notes de capseta de música / celesta dolça amb envolupant suau i embolcall circular
+    const noteDurationSamples = Math.floor(2.6 * sr);
+    const attackSamples = Math.floor(0.032 * sr);
+
+    track.notes.forEach((freq, noteIdx) => {
+      const startSample = noteIdx * stepSamples;
+      for (let k = 0; k < noteDurationSamples; k++) {
+        const tNote = k / sr;
+        let env = 0;
+        if (k < attackSamples) {
+          env = k / attackSamples;
+        } else {
+          const decayTime = (k - attackSamples) / sr;
+          env = Math.exp(-decayTime * 2.15);
+        }
+
+        // Fonamental pura + segon harmònic molt subtil per a brillantor dolça
+        const wave = Math.sin(twoPi * freq * tNote) * 0.16 +
+                     Math.sin(twoPi * (freq * 2) * tNote) * 0.032 * Math.exp(-tNote * 4.0);
+
+        const targetIdx = (startSample + k) % totalSamples;
+        samples[targetIdx] += wave * env;
+      }
+    });
+
+    // Limitador suau de seguretat
+    for (let i = 0; i < totalSamples; i++) {
+      if (samples[i] > 0.85) samples[i] = 0.85;
+      else if (samples[i] < -0.85) samples[i] = -0.85;
+    }
+
+    const blob = this.encodeFloat32ToWavBlob(samples, sr);
+    const url = URL.createObjectURL(blob);
+    this.renderedTrackUrls[track.id] = url;
+    return url;
+  }
+
+  /**
+   * Sintetitza un bucle perfecte sense clics per als sons relaxants de la natura
+   */
+  getOrRenderNatureUrl(type) {
+    if (this.renderedNatureUrls[type]) {
+      return this.renderedNatureUrls[type];
+    }
+
+    const sr = 22050;
+    const durationSec = 8;
+    const totalSamples = sr * durationSec;
+    const raw = new Float32Array(totalSamples);
+
+    // Soroll rosa base
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < totalSamples; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+      b6 = white * 0.115926;
+    }
+
+    // Filtratge passa-baix senzill segons el tipus
+    const filtered = new Float32Array(totalSamples);
+    let lp = 0;
+    let lp2 = 0;
+    const alpha = type === 'wind' ? 0.055 : (type === 'river' ? 0.16 : 0.22);
+    const twoPi = Math.PI * 2;
+
+    for (let i = 0; i < totalSamples; i++) {
+      lp = lp + alpha * (raw[i] - lp);
+      let val = lp;
+      if (type === 'wind') {
+        const mod = 0.55 + 0.45 * Math.sin(twoPi * (i / totalSamples));
+        val = lp * mod * 0.95;
+      } else if (type === 'river') {
+        lp2 = lp2 + 0.04 * (raw[i] - lp2);
+        const shimmer = 0.72 + 0.28 * Math.sin(twoPi * (i / totalSamples) * 3);
+        val = (lp - lp2 * 0.75) * shimmer * 1.15;
+      } else if (type === 'rain') {
+        lp2 = lp2 + 0.03 * (raw[i] - lp2);
+        val = (lp - lp2 * 0.5) * 0.85;
+      }
+      filtered[i] = val;
+    }
+
+    // Encreuament (crossfade) als extrems per garantir un bucle 100% invisible
+    const fadeLen = Math.floor(0.8 * sr);
+    const seamless = new Float32Array(totalSamples);
+    for (let i = 0; i < totalSamples; i++) {
+      seamless[i] = filtered[i];
+    }
+    for (let i = 0; i < fadeLen; i++) {
+      const ratio = i / fadeLen;
+      const tailIdx = totalSamples - fadeLen + i;
+      seamless[i] = filtered[i] * ratio + filtered[tailIdx] * (1 - ratio);
+    }
+
+    const blob = this.encodeFloat32ToWavBlob(seamless, sr);
+    const url = URL.createObjectURL(blob);
+    this.renderedNatureUrls[type] = url;
+    return url;
   }
 
   setVolume(val) {
     this.volume = Math.max(0, Math.min(1, val));
+    if (this.bgAudio) {
+      this.bgAudio.volume = this.volume;
+    }
+    ['wind', 'river', 'rain'].forEach(type => {
+      if (this.natureAudios[type]) {
+        this.natureAudios[type].volume = Math.min(1, this.volume * 0.7);
+      }
+    });
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.05);
     }
   }
 
   togglePlay() {
-    this.initContext();
     if (this.isPlaying) {
       this.stop();
       return false;
@@ -130,15 +351,25 @@ class CalmingAudioEngine {
   }
 
   playTrack(index) {
-    this.initContext();
-    this.stopCurrent();
+    if (this.fadeInterval) {
+      clearInterval(this.fadeInterval);
+      this.fadeInterval = null;
+    }
     this.currentTrackIndex = (index + this.tracks.length) % this.tracks.length;
     const track = this.tracks[this.currentTrackIndex];
 
-    this.startWarmPad(track.chord);
-    this.startMelodySequence(track);
+    const url = this.getOrRenderTrackUrl(track);
+    if (this.bgAudio.src !== url) {
+      this.bgAudio.src = url;
+    }
+    this.bgAudio.volume = this.volume;
+    this.bgAudio.play().catch(e => {
+      console.log('Nota reproducció àudio:', e);
+    });
 
     this.isPlaying = true;
+    this.updateMediaMetadata(track.name);
+    if (this.onUiSync) this.onUiSync(true, track);
     return track;
   }
 
@@ -147,191 +378,56 @@ class CalmingAudioEngine {
   }
 
   stop() {
-    this.stopCurrent();
-    this.isPlaying = false;
-  }
-
-  stopCurrent() {
-    if (this.melodyTimer) {
-      clearInterval(this.melodyTimer);
-      this.melodyTimer = null;
+    if (this.fadeInterval) {
+      clearInterval(this.fadeInterval);
+      this.fadeInterval = null;
     }
-    this.padOscs.forEach(node => {
-      try {
-        if (node.stop) node.stop();
-        if (node.disconnect) node.disconnect();
-      } catch (e) {}
-    });
-    this.padOscs = [];
-    this.stepIndex = 0;
+    if (this.bgAudio) {
+      this.bgAudio.pause();
+      try { this.bgAudio.currentTime = 0; } catch (e) {}
+    }
     this.stopAllNatureSounds();
-  }
-
-  /**
-   * Generador de Soroll Rosa Calmat (Pink Noise) per a sons naturals orgànics
-   */
-  getPinkNoiseBuffer() {
-    if (this.pinkNoiseBuffer && this.ctx) return this.pinkNoiseBuffer;
-    if (!this.ctx) return null;
-    const bufferSize = this.ctx.sampleRate * 5; // 5 segons en bucle suau
-    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-    for (let i = 0; i < bufferSize; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
-      b6 = white * 0.115926;
+    this.isPlaying = false;
+    if ('mediaSession' in navigator) {
+      try { navigator.mediaSession.playbackState = 'paused'; } catch (e) {}
     }
-    this.pinkNoiseBuffer = buffer;
-    return this.pinkNoiseBuffer;
+    if (this.onUiSync) this.onUiSync(false, this.tracks[this.currentTrackIndex]);
   }
 
-  /**
-   * 1. Brisa i Viatge entre les Fulles dels Arbres
-   */
   startWind() {
-    this.stopNatureSound('wind');
-    this.initContext();
-    const noiseBuf = this.getPinkNoiseBuffer();
-    if (!noiseBuf) return;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = noiseBuf;
-    src.loop = true;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(320, this.ctx.currentTime);
-    filter.Q.setValueAtTime(1.1, this.ctx.currentTime);
-
-    // LFO per mecer la brisa suaument
-    const lfo = this.ctx.createOscillator();
-    lfo.frequency.setValueAtTime(0.12, this.ctx.currentTime);
-    const lfoGain = this.ctx.createGain();
-    lfoGain.gain.setValueAtTime(140, this.ctx.currentTime);
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.07, this.ctx.currentTime + 2.0);
-
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.masterGain);
-
-    src.start();
-    lfo.start();
-
-    this.natureNodes.wind = { src, filter, lfo, lfoGain, gain };
+    this.startNatureAudio('wind');
   }
 
-  /**
-   * 2. Rierol d'Aigua Cristal·lina sobre pedres
-   */
   startRiver() {
-    this.stopNatureSound('river');
-    this.initContext();
-    const noiseBuf = this.getPinkNoiseBuffer();
-    if (!noiseBuf) return;
-
-    const src = this.ctx.createBufferSource();
-    src.buffer = noiseBuf;
-    src.loop = true;
-
-    // Doble filtre de ressonància aquàtica
-    const filter1 = this.ctx.createBiquadFilter();
-    filter1.type = 'bandpass';
-    filter1.frequency.setValueAtTime(680, this.ctx.currentTime);
-    filter1.Q.setValueAtTime(2.2, this.ctx.currentTime);
-
-    const filter2 = this.ctx.createBiquadFilter();
-    filter2.type = 'bandpass';
-    filter2.frequency.setValueAtTime(1250, this.ctx.currentTime);
-    filter2.Q.setValueAtTime(2.5, this.ctx.currentTime);
-
-    const lfo1 = this.ctx.createOscillator();
-    lfo1.frequency.setValueAtTime(0.35, this.ctx.currentTime);
-    const lfoGain1 = this.ctx.createGain();
-    lfoGain1.gain.setValueAtTime(90, this.ctx.currentTime);
-    lfo1.connect(lfoGain1);
-    lfoGain1.connect(filter1.frequency);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.065, this.ctx.currentTime + 2.0);
-
-    src.connect(filter1);
-    src.connect(filter2);
-    filter1.connect(gain);
-    filter2.connect(gain);
-    gain.connect(this.masterGain);
-
-    src.start();
-    lfo1.start();
-
-    this.natureNodes.river = { src, filter1, filter2, lfo1, lfoGain1, gain };
+    this.startNatureAudio('river');
   }
 
-  /**
-   * 3. Grills de Nit Suaus de l'Estiu
-   */
   startCrickets() {
     this.stopNatureSound('crickets');
-    // Desactivat per petició: els grills resultaven molests per conciliar el son.
   }
 
-  /**
-   * 4. Pluja Suau i Fina de Bosc
-   */
   startRain() {
-    this.stopNatureSound('rain');
-    this.initContext();
-    const noiseBuf = this.getPinkNoiseBuffer();
-    if (!noiseBuf) return;
+    this.startNatureAudio('rain');
+  }
 
-    const src = this.ctx.createBufferSource();
-    src.buffer = noiseBuf;
-    src.loop = true;
-
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1100, this.ctx.currentTime);
-
-    const highpass = this.ctx.createBiquadFilter();
-    highpass.type = 'highpass';
-    highpass.frequency.setValueAtTime(450, this.ctx.currentTime);
-
-    const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.065, this.ctx.currentTime + 1.5);
-
-    src.connect(highpass);
-    highpass.connect(filter);
-    filter.connect(gain);
-    gain.connect(this.masterGain);
-
-    src.start();
-
-    this.natureNodes.rain = { src, filter, highpass, gain };
+  startNatureAudio(type) {
+    if (type === 'crickets') return;
+    this.stopNatureSound(type);
+    const url = this.getOrRenderNatureUrl(type);
+    const audio = new Audio(url);
+    audio.loop = true;
+    audio.volume = Math.min(1, this.volume * 0.7);
+    audio.play().catch(() => {});
+    this.natureAudios[type] = audio;
   }
 
   stopNatureSound(type) {
-    const node = this.natureNodes[type];
-    if (!node) return;
-    try {
-      if (node.src && node.src.stop) node.src.stop();
-      if (node.osc && node.osc.stop) node.osc.stop();
-      if (node.lfo && node.lfo.stop) node.lfo.stop();
-      if (node.mod && node.mod.stop) node.mod.stop();
-    } catch(e) {}
-    this.natureNodes[type] = null;
+    const audio = this.natureAudios[type];
+    if (audio) {
+      audio.pause();
+      try { audio.currentTime = 0; } catch (e) {}
+      this.natureAudios[type] = null;
+    }
   }
 
   stopAllNatureSounds() {
@@ -339,156 +435,49 @@ class CalmingAudioEngine {
   }
 
   toggleNatureSound(type) {
-    if (this.natureNodes[type]) {
+    if (this.natureAudios[type]) {
       this.stopNatureSound(type);
       return false;
     } else {
-      if (type === 'wind') this.startWind();
-      else if (type === 'river') this.startRiver();
-      else if (type === 'crickets') this.startCrickets();
-      else if (type === 'rain') this.startRain();
+      this.startNatureAudio(type);
       return true;
     }
   }
 
   isNatureSoundActive(type) {
-    return !!this.natureNodes[type];
+    return !!this.natureAudios[type];
   }
 
   /**
    * Aplica automàticament l'ambientació musical i de natura segons la meditació triada
    */
   applyMeditationTheme(medId = 'cloud') {
-    this.initContext();
     this.stopAllNatureSounds();
 
     if (medId === 'forest') {
-      // 1. Melodia pentatònica de fusta i bosc
       const idx = this.tracks.findIndex(t => t.id === 'bosc_magic');
-      this.playTrack(idx !== -1 ? idx : 0);
       this.setVolume(0.85);
-
-      // 2. Activar sons relaxants i suaus del bosc: Brisa i Rierol suau d'aigua (sense grills molests)
+      this.playTrack(idx !== -1 ? idx : 0);
       this.startWind();
       this.startRiver();
-    } else if (medId === 'cloud') {
-      // Melodia mecedora de núvol
-      const idx = this.tracks.findIndex(t => t.id === 'meditacio_profunda');
-      this.playTrack(idx !== -1 ? idx : 0);
-      this.setVolume(0.85);
-
-      // Brisa suau del cel
-      this.startWind();
     } else if (medId === 'shield') {
-      // Campanetes de pau
       const idx = this.tracks.findIndex(t => t.id === 'campanes_pau');
-      this.playTrack(idx !== -1 ? idx : 0);
       this.setVolume(0.85);
-
-      // Brisa suau
+      this.playTrack(idx !== -1 ? idx : 0);
+      this.startWind();
+    } else {
+      // 'cloud' per defecte
+      const idx = this.tracks.findIndex(t => t.id === 'meditacio_profunda');
+      this.setVolume(0.85);
+      this.playTrack(idx !== -1 ? idx : 0);
       this.startWind();
     }
   }
 
-  /**
-   * Coixí harmònic pur (sons suaus de vellut per acompanyar)
-   */
-  startWarmPad(chordFreqs) {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-
-    chordFreqs.forEach((freq) => {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      const filter = this.ctx.createBiquadFilter();
-
-      osc.type = 'sine'; // Ona pura sense distorsió
-      osc.frequency.setValueAtTime(freq, now);
-
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(260, now);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.045, now + 2.5); // Entrada suau i càlida
-
-      osc.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.masterGain);
-
-      osc.start(now);
-      this.padOscs.push(osc, gain, filter);
-    });
-  }
-
-  /**
-   * Seqüenciador de la melodia de bressol
-   */
-  startMelodySequence(track) {
-    this.stepIndex = 0;
-    this.playBellNote(track.notes[0]);
-    this.stepIndex = 1;
-
-    this.melodyTimer = setInterval(() => {
-      if (!this.isPlaying) return;
-      const noteFreq = track.notes[this.stepIndex];
-      this.playBellNote(noteFreq);
-      this.stepIndex = (this.stepIndex + 1) % track.notes.length;
-    }, track.tempo);
-  }
-
-  /**
-   * Nota de campana/capseta de música cristal·lina i dolça
-   */
-  playBellNote(freq) {
-    if (!this.ctx || this.ctx.state !== 'running') return;
-    const now = this.ctx.currentTime;
-
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    // Envolupant acústic suau: atac ràpid i ressonància càlida
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.095, now + 0.035);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
-
-    // Ressonància dolça subtil
-    const overtone = this.ctx.createOscillator();
-    const overGain = this.ctx.createGain();
-    overtone.type = 'sine';
-    overtone.frequency.setValueAtTime(freq * 2, now);
-
-    overGain.gain.setValueAtTime(0.0001, now);
-    overGain.gain.linearRampToValueAtTime(0.024, now + 0.03);
-    overGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
-
-    osc.connect(gain);
-    gain.connect(this.masterGain);
-
-    overtone.connect(overGain);
-    overGain.connect(this.masterGain);
-
-    osc.start(now);
-    overtone.start(now);
-
-    osc.stop(now + 2.9);
-    overtone.stop(now + 1.3);
-  }
-
-  /**
-   * Reprodueix directament la pista especial de meditació guiada
-   */
   playMeditationTrack() {
-    this.initContext();
     const medIdx = this.tracks.findIndex(t => t.id === 'meditacio_profunda');
-    if (medIdx !== -1) {
-      this.playTrack(medIdx);
-    } else {
-      this.playTrack(0);
-    }
-    this.setVolume(0.85); // Volum musical present i reconfortant
+    this.setVolume(0.85);
+    this.playTrack(medIdx !== -1 ? medIdx : 0);
   }
 
   /**
@@ -503,31 +492,40 @@ class CalmingAudioEngine {
     if (this.sleepTimerMinutes <= 0) return;
 
     this.sleepTimerTimeout = setTimeout(() => {
-      this.fadeOutAndStop(20);
+      this.fadeOutAndStop(15);
     }, this.sleepTimerMinutes * 60 * 1000);
   }
 
   fadeOutAndStop(durationSec = 15) {
-    if (!this.ctx || !this.masterGain || !this.isPlaying) return;
-    const now = this.ctx.currentTime;
-    try {
-      this.masterGain.gain.setValueAtTime(this.volume, now);
-      this.masterGain.gain.linearRampToValueAtTime(0.0001, now + durationSec);
-      setTimeout(() => {
+    if (!this.isPlaying) return;
+    if (this.fadeInterval) clearInterval(this.fadeInterval);
+
+    const startVol = this.volume;
+    const steps = Math.max(10, durationSec * 2);
+    let step = 0;
+
+    this.fadeInterval = setInterval(() => {
+      step++;
+      const factor = Math.max(0, 1 - step / steps);
+      const currentVol = startVol * factor;
+      if (this.bgAudio) this.bgAudio.volume = currentVol;
+      ['wind', 'river', 'rain'].forEach(t => {
+        if (this.natureAudios[t]) this.natureAudios[t].volume = currentVol * 0.7;
+      });
+      if (step >= steps) {
+        clearInterval(this.fadeInterval);
+        this.fadeInterval = null;
         this.stop();
-        if (this.masterGain && this.ctx) {
-          this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
-        }
-      }, durationSec * 1000);
-    } catch(e) {
-      this.stop();
-    }
+        this.volume = startVol; // Restaurar per a la propera sessió
+      }
+    }, 500);
   }
 
   /**
-   * Campaneta per a les interaccions del joc
+   * Campaneta suau per a les interaccions del joc
    */
   playSingleChime(freq) {
+    this.initContext();
     if (!this.ctx || this.ctx.state !== 'running') return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
@@ -538,13 +536,13 @@ class CalmingAudioEngine {
 
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
 
     osc.start(now);
-    osc.stop(now + 1.7);
+    osc.stop(now + 1.6);
   }
 }
 

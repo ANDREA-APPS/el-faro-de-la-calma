@@ -340,18 +340,22 @@ function initAudioControls() {
 
   function updateAudioUi(isPlaying, track) {
     if (isPlaying) {
-      ambientBtn.classList.add('playing');
-      audioBar.classList.remove('hidden');
-      togglePlayBtn.textContent = '⏸️';
-      musicIcon.textContent = '🎶';
-      musicLabel.textContent = 'Pausar';
-      if (track) currentTrackName.textContent = track.name;
+      if (ambientBtn) ambientBtn.classList.add('playing');
+      if (audioBar) audioBar.classList.remove('hidden');
+      if (togglePlayBtn) togglePlayBtn.textContent = '⏸️';
+      if (musicIcon) musicIcon.textContent = '🎶';
+      if (musicLabel) musicLabel.textContent = 'Pausar';
+      if (track && currentTrackName) currentTrackName.textContent = track.name;
     } else {
-      ambientBtn.classList.remove('playing');
-      togglePlayBtn.textContent = '▶️';
-      musicIcon.textContent = '🎵';
-      musicLabel.textContent = 'Música';
+      if (ambientBtn) ambientBtn.classList.remove('playing');
+      if (togglePlayBtn) togglePlayBtn.textContent = '▶️';
+      if (musicIcon) musicIcon.textContent = '🎵';
+      if (musicLabel) musicLabel.textContent = 'Música';
     }
+  }
+
+  if (window.calmingAudio) {
+    window.calmingAudio.onUiSync = updateAudioUi;
   }
 
   ambientBtn.addEventListener('click', () => {
@@ -748,14 +752,21 @@ function openMomVoiceDB() {
   });
 }
 
-async function saveMomVoiceBlob(medId, blob) {
+async function saveMomVoiceBlob(medId, blob, metadata = {}) {
   try {
     const db = await openMomVoiceDB();
     if (!db) return false;
     return new Promise((resolve) => {
       const tx = db.transaction(MOM_VOICE_STORE, 'readwrite');
       const store = tx.objectStore(MOM_VOICE_STORE);
-      store.put({ medId, blob, date: Date.now() });
+      store.put({
+        medId,
+        blob,
+        sourceType: metadata.sourceType || 'recording',
+        fileName: metadata.fileName || '',
+        mimeType: blob.type || metadata.mimeType || 'audio/mpeg',
+        date: Date.now()
+      });
       tx.oncomplete = () => resolve(true);
       tx.onerror = () => resolve(false);
     });
@@ -764,7 +775,7 @@ async function saveMomVoiceBlob(medId, blob) {
   }
 }
 
-async function getMomVoiceBlob(medId) {
+async function getSavedAudioRecord(medId) {
   try {
     const db = await openMomVoiceDB();
     if (!db) return null;
@@ -772,12 +783,17 @@ async function getMomVoiceBlob(medId) {
       const tx = db.transaction(MOM_VOICE_STORE, 'readonly');
       const store = tx.objectStore(MOM_VOICE_STORE);
       const req = store.get(medId);
-      req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+      req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => resolve(null);
     });
   } catch(e) {
     return null;
   }
+}
+
+async function getMomVoiceBlob(medId) {
+  const rec = await getSavedAudioRecord(medId);
+  return rec ? rec.blob : null;
 }
 
 async function deleteMomVoiceBlob(medId) {
@@ -841,8 +857,8 @@ function initNightJourney() {
       }
     });
 
-    // Si sortim del pas 3, aturar la meditació guiada per veu
-    if (stepNum !== 3 && window.speechSynthesis) {
+    // Si sortim del pas 3, aturar la meditació guiada
+    if (stepNum !== 3) {
       stopCurrentMeditationVoice();
     }
 
@@ -1230,15 +1246,19 @@ function initChestHistorySubmodule() {
    SUBMÒDUL 3: LES 3 MEDITACIONS GUIADES INFANTILS (PAS 3)
    ============================================================ */
 let activeMeditationId = localStorage.getItem('far_active_med_id') || 'cloud'; // 'cloud', 'shield', 'forest'
-let activeMeditationLang = localStorage.getItem('far_med_lang') || 'es'; // 'es' recomanat per defecte per a màxima calidesa
-let currentMedMode = localStorage.getItem('far_med_mode');
-if (!currentMedMode || currentMedMode === 'undefined' || !['youtube', 'recorder', 'music-only'].includes(currentMedMode)) {
-  currentMedMode = 'youtube';
+if (!['cloud', 'shield', 'forest'].includes(activeMeditationId)) {
+  activeMeditationId = 'cloud';
+}
+let activeMeditationLang = localStorage.getItem('far_med_lang') || 'es';
+let currentMedMode = localStorage.getItem('far_med_mode_v2');
+if (!currentMedMode || !['recorder', 'music-only', 'youtube'].includes(currentMedMode)) {
+  currentMedMode = 'recorder'; // Per defecte 100% Sense Internet i amb suport de pantalla bloquejada
 }
 let meditationUtteranceIndex = 0;
 let isMeditationRunning = false;
 let meditationPauseTimer = null;
 let momAudioInstance = null;
+let momAudioObjectUrl = null;
 let momMediaRecorder = null;
 let momAudioChunks = [];
 let momRecordTimer = null;
@@ -1283,6 +1303,18 @@ function pauseYouTubeVideo() {
   }
 }
 
+function releaseMomAudioInstance() {
+  if (momAudioInstance) {
+    momAudioInstance.pause();
+    try { momAudioInstance.currentTime = 0; } catch(e) {}
+    momAudioInstance = null;
+  }
+  if (momAudioObjectUrl) {
+    try { URL.revokeObjectURL(momAudioObjectUrl); } catch(e) {}
+    momAudioObjectUrl = null;
+  }
+}
+
 function stopCurrentMeditationVoice() {
   isMeditationRunning = false;
   if (meditationPauseTimer) {
@@ -1290,26 +1322,46 @@ function stopCurrentMeditationVoice() {
     meditationPauseTimer = null;
   }
   pauseYouTubeVideo();
-  if (momAudioInstance) {
-    momAudioInstance.pause();
-    momAudioInstance.currentTime = 0;
-    momAudioInstance = null;
-  }
+  releaseMomAudioInstance();
+
   if (window.speechSynthesis) {
     window.speechSynthesis.cancel();
   }
   const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
   const playVoiceBtn = document.getElementById('playVoiceMeditationBtn');
   const stopVoiceBtn = document.getElementById('stopVoiceBtn');
+  const playRecordBtn = document.getElementById('playMomRecordBtn');
 
   if (voiceIndicator) voiceIndicator.classList.add('hidden');
   if (playVoiceBtn) playVoiceBtn.classList.remove('hidden');
   if (stopVoiceBtn) stopVoiceBtn.classList.add('hidden');
+  if (playRecordBtn) playRecordBtn.innerHTML = '▶️ Escoltar Àudio Guardat';
 
   // Retornar estils dels ítems de text
   document.querySelectorAll('.med-phrase-item').forEach(el => {
-    el.classList.remove('active');
+    el.classList.remove('active', 'completed');
   });
+}
+
+function setSavedAudioMediaSession(title, audioEl) {
+  if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: title,
+      artist: 'El Far de la Calma - Meditació Offline',
+      album: 'Somnis per a l\'Eric'
+    });
+    navigator.mediaSession.playbackState = 'playing';
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (audioEl) audioEl.play().catch(() => {});
+    });
+    navigator.mediaSession.setActionHandler('pause', () => {
+      if (audioEl) audioEl.pause();
+    });
+    navigator.mediaSession.setActionHandler('stop', () => {
+      stopCurrentMeditationVoice();
+    });
+  } catch(e) {}
 }
 
 function initGuidedMeditationSubmodule() {
@@ -1332,7 +1384,7 @@ function initGuidedMeditationSubmodule() {
     'music-only': document.getElementById('musicOnlyCard')
   };
 
-  // Elements de YouTube
+  // Elements de YouTube (Només s'inicialitza si l'usuària obre la pestanya YouTube)
   const ytFrame = document.getElementById('meditationYoutubeFrame');
   const ytInput = document.getElementById('customYoutubeInput');
   const saveYtBtn = document.getElementById('saveYoutubeBtn');
@@ -1341,7 +1393,10 @@ function initGuidedMeditationSubmodule() {
   const ytDirectLink = document.getElementById('ytDirectLink');
   const ytDescBadge = document.getElementById('ytDescBadge');
 
-  // Elements de la Gravadora de la Mare
+  // Elements d'Àudio Propi Offline (Importar fitxer MP3 o Gravar Veu de la Mare)
+  const importAudioBtn = document.getElementById('importAudioFileBtn');
+  const importAudioInput = document.getElementById('importAudioFileInput');
+  const mixBgMusicCheckbox = document.getElementById('mixBgMusicWithAudio');
   const startRecordBtn = document.getElementById('startMomRecordBtn');
   const stopRecordBtn = document.getElementById('stopMomRecordBtn');
   const playRecordBtn = document.getElementById('playMomRecordBtn');
@@ -1350,12 +1405,33 @@ function initGuidedMeditationSubmodule() {
   const recordTimerSpan = document.getElementById('recordTimer');
   const recordFeedback = document.getElementById('momRecordFeedback');
 
+  if (mixBgMusicCheckbox) {
+    const savedMix = localStorage.getItem(`far_mix_bg_${activeMeditationId}`);
+    if (savedMix !== null) {
+      mixBgMusicCheckbox.checked = savedMix === 'true';
+    }
+    mixBgMusicCheckbox.addEventListener('change', () => {
+      localStorage.setItem(`far_mix_bg_${activeMeditationId}`, mixBgMusicCheckbox.checked ? 'true' : 'false');
+    });
+  }
+
+  function syncMixToggleForCurrentMed(record) {
+    if (!mixBgMusicCheckbox) return;
+    const savedMix = localStorage.getItem(`far_mix_bg_${activeMeditationId}`);
+    if (savedMix !== null) {
+      mixBgMusicCheckbox.checked = savedMix === 'true';
+    } else {
+      // Si és un MP3 importat amb música pròpia, per defecte no barregem altra melodia; si és veu gravada, sí!
+      mixBgMusicCheckbox.checked = !(record && record.sourceType === 'file');
+    }
+  }
+
   function setMeditationMode(mode) {
-    if (!['youtube', 'recorder', 'music-only'].includes(mode)) {
-      mode = 'youtube';
+    if (!['recorder', 'music-only', 'youtube'].includes(mode)) {
+      mode = 'recorder';
     }
     currentMedMode = mode;
-    localStorage.setItem('far_med_mode', mode);
+    localStorage.setItem('far_med_mode_v2', mode);
 
     modeTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-mode') === mode));
     Object.keys(modePanels).forEach(k => {
@@ -1368,8 +1444,12 @@ function initGuidedMeditationSubmodule() {
     const playBtnText = document.getElementById('voiceGuideBtnText');
     if (playBtnText) {
       if (mode === 'youtube') playBtnText.textContent = 'Posar Música i Guió del Vídeo';
-      else if (mode === 'recorder') playBtnText.textContent = 'Escoltar la Veu de la Mare amb Música';
-      else playBtnText.textContent = 'Començar Guia de la Mare amb Música';
+      else if (mode === 'recorder') playBtnText.textContent = 'Començar Meditació (Sense Internet)';
+      else playBtnText.textContent = 'Començar Música Dolça i Guió';
+    }
+
+    if (mode === 'youtube') {
+      updateYouTubeFrame();
     }
   }
 
@@ -1381,20 +1461,20 @@ function initGuidedMeditationSubmodule() {
   });
 
   function updateYouTubeFrame() {
-    if (!ytFrame) return;
+    if (!ytFrame || currentMedMode !== 'youtube') return;
     const custom = localStorage.getItem(`far_yt_url_${activeMeditationId}`);
     const urlToUse = custom || DEFAULT_MEDITATION_YOUTUBE[activeMeditationId] || 'https://youtu.be/fRL0_96qcUs';
     const embed = extractYouTubeEmbedUrl(urlToUse);
-    if (embed) {
+    if (embed && ytFrame.getAttribute('src') !== embed) {
       ytFrame.src = embed;
-      if (ytInput) ytInput.value = urlToUse;
-      if (ytDirectLink) ytDirectLink.href = urlToUse;
     }
+    if (ytInput) ytInput.value = urlToUse;
+    if (ytDirectLink) ytDirectLink.href = urlToUse;
     if (ytDescBadge) {
       const descriptions = {
-        cloud: '☁️ Vídeo recomanat: El Viaje en la Nube de Algodón (Miryam Domínguez) - Veu dolça i càlida',
-        shield: '🛡️ Vídeo recomanat: L\'Escut de Llum i Protecció - Fora pors i descans màgic',
-        forest: '🌲 Vídeo recomanat: El Bosc Màgic dels Somnis - Bressol natural i calma'
+        cloud: '☁️ Opcional YouTube: El Viaje en la Nube de Algodón (Requereix Internet)',
+        shield: '🛡️ Opcional YouTube: L\'Escut de Llum i Protecció (Enganxa un enllaç o usa Mode Offline)',
+        forest: '🌲 Opcional YouTube: El Bosc Màgic dels Somnis (Enganxa un enllaç o usa Mode Offline)'
       };
       ytDescBadge.textContent = descriptions[activeMeditationId] || descriptions.cloud;
     }
@@ -1429,19 +1509,59 @@ function initGuidedMeditationSubmodule() {
 
   async function checkMomRecordingStatus() {
     if (!recordStatusBanner) return;
-    const blob = await getMomVoiceBlob(activeMeditationId);
+    const record = await getSavedAudioRecord(activeMeditationId);
     const medTitle = MEDITATION_SCRIPTS[activeMeditationId] ? MEDITATION_SCRIPTS[activeMeditationId].titleCa : 'aquest conte';
-    if (blob) {
-      recordStatusBanner.innerHTML = `💖 <strong>Tens una gravació de la mare guardada per a "${medTitle}"!</strong> Quan facis la meditació, sonarà la teva pròpia veu real.`;
+    syncMixToggleForCurrentMed(record);
+
+    if (record && record.blob) {
+      if (record.sourceType === 'file') {
+        const safeName = escapeHtml(record.fileName || 'Àudio propi importat');
+        recordStatusBanner.innerHTML = `🎶 <strong>Cançó / Àudio propi guardat per a "${medTitle}":</strong> <em>${safeName}</em> (100% sense internet i amb pantalla bloquejada 🔒)`;
+      } else {
+        recordStatusBanner.innerHTML = `💖 <strong>Tens una gravació de la mare guardada per a "${medTitle}"!</strong> Sona sense internet i amb la pantalla bloquejada.`;
+      }
       if (playRecordBtn) playRecordBtn.classList.remove('hidden');
       if (deleteRecordBtn) deleteRecordBtn.classList.remove('hidden');
-      if (startRecordBtn) startRecordBtn.textContent = '🔄 Tornar a Gravar la Meva Veu';
+      if (startRecordBtn) startRecordBtn.textContent = '🔄 Tornar a Gravar Veu';
     } else {
-      recordStatusBanner.innerHTML = `🌸 <em>Encara no hi ha cap gravació de la mare per a "${medTitle}".</em> Pots gravar-la quan tinguis un moment tranquil!`;
+      recordStatusBanner.innerHTML = `🌙 <strong>"${medTitle}"</strong> utilitza la seva melodia dolça pròpia de l'app (sense internet). També pots <em>importar un MP3</em> o <em>gravar la teva veu</em> aquí baix!`;
       if (playRecordBtn) playRecordBtn.classList.add('hidden');
       if (deleteRecordBtn) deleteRecordBtn.classList.add('hidden');
       if (startRecordBtn) startRecordBtn.textContent = '🔴 Gravar la Meva Veu';
     }
+  }
+
+  if (importAudioBtn && importAudioInput) {
+    importAudioBtn.addEventListener('click', () => {
+      importAudioInput.value = '';
+      importAudioInput.click();
+    });
+
+    importAudioInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const medTitle = MEDITATION_SCRIPTS[activeMeditationId] ? MEDITATION_SCRIPTS[activeMeditationId].titleCa : activeMeditationId;
+      const ok = await saveMomVoiceBlob(activeMeditationId, file, {
+        sourceType: 'file',
+        fileName: file.name,
+        mimeType: file.type
+      });
+
+      if (ok) {
+        // Per defecte per a un MP3 complet, desactivar música extra perquè no es barregin dues melodies
+        localStorage.setItem(`far_mix_bg_${activeMeditationId}`, 'false');
+        if (mixBgMusicCheckbox) mixBgMusicCheckbox.checked = false;
+        if (recordFeedback) {
+          recordFeedback.textContent = `✅ "${file.name}" guardat a la memòria de "${medTitle}"! Ja es pot escoltar sense internet i amb la pantalla bloquejada.`;
+          recordFeedback.classList.remove('hidden');
+          setTimeout(() => recordFeedback.classList.add('hidden'), 6000);
+        }
+        await checkMomRecordingStatus();
+      } else {
+        alert('No s\'ha pogut guardar el fitxer d\'àudio a la memòria del navegador.');
+      }
+    });
   }
 
   if (startRecordBtn) {
@@ -1462,7 +1582,13 @@ function initGuidedMeditationSubmodule() {
           clearInterval(momRecordTimer);
           const mime = momMediaRecorder.mimeType || 'audio/webm';
           const blob = new Blob(momAudioChunks, { type: mime });
-          await saveMomVoiceBlob(activeMeditationId, blob);
+          await saveMomVoiceBlob(activeMeditationId, blob, {
+            sourceType: 'recording',
+            fileName: 'Veu de la Mare',
+            mimeType: mime
+          });
+          localStorage.setItem(`far_mix_bg_${activeMeditationId}`, 'true');
+          if (mixBgMusicCheckbox) mixBgMusicCheckbox.checked = true;
           if (recordFeedback) {
             recordFeedback.textContent = '✅ Gravació guardada amb èxit! La teva veu dolça està llesta per a l\'Eric.';
             recordFeedback.classList.remove('hidden');
@@ -1503,37 +1629,33 @@ function initGuidedMeditationSubmodule() {
   if (playRecordBtn) {
     playRecordBtn.addEventListener('click', async () => {
       if (momAudioInstance && !momAudioInstance.paused) {
-        momAudioInstance.pause();
-        momAudioInstance.currentTime = 0;
-        playRecordBtn.innerHTML = '▶️ Escoltar la Meva Veu';
+        releaseMomAudioInstance();
+        playRecordBtn.innerHTML = '▶️ Escoltar Àudio Guardat';
         return;
       }
-      const blob = await getMomVoiceBlob(activeMeditationId);
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      if (momAudioInstance) {
-        momAudioInstance.pause();
-        momAudioInstance = null;
-      }
-      momAudioInstance = new Audio(url);
-      momAudioInstance.play();
+      const record = await getSavedAudioRecord(activeMeditationId);
+      if (!record || !record.blob) return;
+      releaseMomAudioInstance();
+      momAudioObjectUrl = URL.createObjectURL(record.blob);
+      momAudioInstance = new Audio(momAudioObjectUrl);
+      const medTitle = MEDITATION_SCRIPTS[activeMeditationId] ? MEDITATION_SCRIPTS[activeMeditationId].titleCa : 'Meditació';
+      setSavedAudioMediaSession(medTitle, momAudioInstance);
+      momAudioInstance.play().catch(() => {});
       playRecordBtn.innerHTML = '⏹️ Aturar Reproducció';
       momAudioInstance.onended = () => {
-        playRecordBtn.innerHTML = '▶️ Escoltar la Meva Veu';
+        playRecordBtn.innerHTML = '▶️ Escoltar Àudio Guardat';
       };
       momAudioInstance.onerror = () => {
-        playRecordBtn.innerHTML = '▶️ Escoltar la Meva Veu';
+        playRecordBtn.innerHTML = '▶️ Escoltar Àudio Guardat';
       };
     });
   }
 
   if (deleteRecordBtn) {
     deleteRecordBtn.addEventListener('click', async () => {
-      if (confirm('Vols esborrar aquesta gravació per poder-ne fer una de nova?')) {
-        if (momAudioInstance) {
-          momAudioInstance.pause();
-          momAudioInstance = null;
-        }
+      if (confirm('Vols esborrar aquest àudio guardat per poder-ne posar un altre?')) {
+        releaseMomAudioInstance();
+        localStorage.removeItem(`far_mix_bg_${activeMeditationId}`);
         await deleteMomVoiceBlob(activeMeditationId);
         await checkMomRecordingStatus();
       }
@@ -1597,18 +1719,18 @@ function initGuidedMeditationSubmodule() {
   medCards.forEach(card => {
     card.addEventListener('click', () => {
       const id = card.getAttribute('data-med-id');
-      if (id && id !== activeMeditationId) {
-        stopCurrentMeditationVoice();
-        activeMeditationId = id;
-        localStorage.setItem('far_active_med_id', id);
-        updateActiveCard();
-        renderMeditationScript();
-        if (window.calmingAudio) {
-          window.calmingAudio.playSingleChime(659.25);
-          if (window.calmingAudio.isPlaying) {
-            window.calmingAudio.applyMeditationTheme(activeMeditationId);
-            syncNaturePills();
-          }
+      if (!id) return;
+      const wasRunning = isMeditationRunning;
+      stopCurrentMeditationVoice();
+      activeMeditationId = id;
+      localStorage.setItem('far_active_med_id', id);
+      updateActiveCard();
+      renderMeditationScript();
+      if (window.calmingAudio) {
+        window.calmingAudio.playSingleChime(659.25);
+        if (window.calmingAudio.isPlaying || wasRunning) {
+          window.calmingAudio.applyMeditationTheme(activeMeditationId);
+          syncNaturePills();
         }
       }
     });
@@ -1646,7 +1768,7 @@ function initGuidedMeditationSubmodule() {
     const phrases = activeMeditationLang === 'es' ? medData.es : medData.ca;
 
     if (!isMeditationRunning || meditationUtteranceIndex >= phrases.length) {
-      if (currentMedMode !== 'recorder') {
+      if (!momAudioInstance || momAudioInstance.paused || momAudioInstance.ended) {
         finishMeditation();
       }
       return;
@@ -1670,8 +1792,8 @@ function initGuidedMeditationSubmodule() {
 
     if (progressText && currentMedMode !== 'youtube') {
       progressText.textContent = activeMeditationLang === 'es'
-        ? `Paso ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira hondo y relaja tu cuerpo...`
-        : `Pas ${meditationUtteranceIndex + 1} de ${phrases.length}: Respira fondo i relaxa el teu cos...`;
+        ? `${medData.titleEs} · Paso ${meditationUtteranceIndex + 1} de ${phrases.length}`
+        : `${medData.titleCa} · Pas ${meditationUtteranceIndex + 1} de ${phrases.length}`;
     }
 
     // Adaptar cercle de respiració
@@ -1707,48 +1829,75 @@ function initGuidedMeditationSubmodule() {
     const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
     if (voiceIndicator) voiceIndicator.classList.remove('hidden');
 
-    // 1. Iniciar INMEDIATAMENT la música suau de meditació segons la temàtica triada
-    if (window.calmingAudio) {
-      window.calmingAudio.applyMeditationTheme(activeMeditationId);
-      syncNaturePills();
-    }
+    const medData = MEDITATION_SCRIPTS[activeMeditationId] || MEDITATION_SCRIPTS.cloud;
+    const medTitle = activeMeditationLang === 'es' ? medData.titleEs : medData.titleCa;
 
-    // 2. Gestionar segons el mode
     if (currentMedMode === 'youtube') {
+      if (window.calmingAudio) {
+        window.calmingAudio.applyMeditationTheme(activeMeditationId);
+        syncNaturePills();
+      }
       const vidCont = document.getElementById('meditationVideoContainer');
       if (vidCont) vidCont.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      
-      // Intentar reproduir al reproductor per si l'entorn ho permet
       playYouTubeVideo();
-
       if (progressText) {
         progressText.innerHTML = activeMeditationLang === 'es'
-          ? '🎶 <strong>Música iniciada.</strong> Si tu móvil no reproduce el vídeo automáticamente, <em>¡toca la pantalla del vídeo arriba para oír la voz de YouTube!</em>'
-          : '🎶 <strong>Música dolça iniciada.</strong> Si el mòbil no arrenca el vídeo sol, <em>¡toca la pantalla del vídeo a dalt per sentir la veu de YouTube!</em>';
+          ? '🎶 <strong>Música iniciada.</strong> Si tu móvil no reproduce el vídeo automáticamente, <em>¡toca la pantalla del vídeo arriba!</em>'
+          : '🎶 <strong>Música dolça iniciada.</strong> Si el mòbil no arrenca el vídeo sol, <em>¡toca la pantalla del vídeo a dalt!</em>';
       }
-
       stepMeditationSilently();
     } else if (currentMedMode === 'recorder') {
-      const blob = await getMomVoiceBlob(activeMeditationId);
-      if (blob) {
-        if (window.calmingAudio) window.calmingAudio.setVolume(0.40);
-        const url = URL.createObjectURL(blob);
-        momAudioInstance = new Audio(url);
+      const record = await getSavedAudioRecord(activeMeditationId);
+      const shouldMixMusic = mixBgMusicCheckbox ? mixBgMusicCheckbox.checked : true;
+
+      if (record && record.blob) {
+        // Àudio propi guardat (MP3 importat o veu de la mare gravada) -> 100% offline i pantalla bloquejada
+        if (window.calmingAudio) {
+          if (shouldMixMusic) {
+            window.calmingAudio.applyMeditationTheme(activeMeditationId);
+            window.calmingAudio.setVolume(record.sourceType === 'file' ? 0.28 : 0.35);
+            syncNaturePills();
+          } else {
+            window.calmingAudio.stop();
+          }
+        }
+
+        momAudioObjectUrl = URL.createObjectURL(record.blob);
+        momAudioInstance = new Audio(momAudioObjectUrl);
+        momAudioInstance.loop = false;
+        setSavedAudioMediaSession(medTitle, momAudioInstance);
+
         momAudioInstance.play().catch(e => {
-          console.log('Error reproduint veu de mare:', e);
+          console.log('Error reproduint àudio guardat:', e);
         });
+
         momAudioInstance.onended = () => {
-          if (isMeditationRunning) finishMeditation();
+          if (isMeditationRunning) {
+            // Quan acaba l'àudio propi, si no estava sonant la música dolça, engegar-la suau per continuar dormint
+            if (window.calmingAudio && !window.calmingAudio.isPlaying) {
+              window.calmingAudio.applyMeditationTheme(activeMeditationId);
+              window.calmingAudio.setVolume(0.55);
+              syncNaturePills();
+            }
+            finishMeditation();
+          }
         };
+
         stepMeditationSilently();
       } else {
-        if (progressText) {
-          progressText.innerHTML = '🌸 <em>Música dolça iniciada! Encara no has gravat la teva veu per a aquest conte; llegeix-li tu mateixa amb amor o canvia a Vídeo!</em>';
+        // No hi ha MP3 ni gravació guardada encara -> arrencar música dolça temàtica pròpia de la meditació escollida
+        if (window.calmingAudio) {
+          window.calmingAudio.applyMeditationTheme(activeMeditationId);
+          syncNaturePills();
         }
         stepMeditationSilently();
       }
     } else {
-      // Mode 'music-only'
+      // Mode 'music-only' -> 100% offline i amb pantalla bloquejada
+      if (window.calmingAudio) {
+        window.calmingAudio.applyMeditationTheme(activeMeditationId);
+        syncNaturePills();
+      }
       stepMeditationSilently();
     }
   }
@@ -1756,7 +1905,7 @@ function initGuidedMeditationSubmodule() {
   function finishMeditation() {
     stopCurrentMeditationVoice();
     
-    // Obtenir temporitzador seleccionat
+    // Obtenir temporitzador seleccionat i deixar la música bressolant sense cap alerta que molesti el son
     const activeTimerPill = document.querySelector('.timer-pills .timer-pill.active');
     const mins = activeTimerPill ? parseInt(activeTimerPill.getAttribute('data-minutes'), 10) : 30;
 
@@ -1764,11 +1913,14 @@ function initGuidedMeditationSubmodule() {
       window.calmingAudio.setSleepTimer(mins);
     }
 
-    const doneMsg = activeMeditationLang === 'es'
-      ? '🌟 Meditación completada con éxito. La música seguirá sonando suave para arrullaros... Felices y dulces sueños.'
-      : '🌟 Meditació completada amb èxit! La música dolça seguirà sonant suau per bressolar-vos... Que tingueu uns somnis màgics.';
+    const voiceIndicator = document.getElementById('voiceSpeakingIndicator');
+    if (voiceIndicator) voiceIndicator.classList.remove('hidden');
 
-    alert(doneMsg);
+    if (progressText) {
+      progressText.textContent = activeMeditationLang === 'es'
+        ? '🌟 Meditación completada. La música dulce seguirá sonando suave hasta dormiros...'
+        : '🌟 Meditació completada! La música dolça seguirà sonant suau per bressolar-vos...';
+    }
   }
 
   if (playBtn) {
@@ -1819,7 +1971,7 @@ function initGuidedMeditationSubmodule() {
   const forceUpdateBtn = document.getElementById('forceUpdateAppBtn');
   if (forceUpdateBtn) {
     forceUpdateBtn.addEventListener('click', async () => {
-      if (confirm('Vols recarregar l\'aplicació amb l\'última versió neta (v2.1.0)?')) {
+      if (confirm('Vols recarregar l\'aplicació amb l\'última versió neta (v2.2.0)?')) {
         if ('serviceWorker' in navigator) {
           try {
             const registrations = await navigator.serviceWorker.getRegistrations();
@@ -1837,6 +1989,7 @@ function initGuidedMeditationSubmodule() {
           } catch(e) {}
         }
         localStorage.removeItem('far_med_mode');
+        localStorage.removeItem('far_med_mode_v2');
         window.location.reload(true);
       }
     });

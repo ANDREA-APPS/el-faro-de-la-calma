@@ -2608,10 +2608,45 @@ body {
   gap: 6px;
 }
 
+.recorder-btn.import-file {
+  background: linear-gradient(135deg, #ffd166, #ff9f1c);
+  color: #0b111e;
+  box-shadow: 0 4px 12px rgba(255, 209, 102, 0.35);
+}
+
+.recorder-btn.import-file:hover {
+  transform: scale(1.03);
+}
+
 .recorder-btn.record {
   background: #ff5964;
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(255, 89, 100, 0.4);
+}
+
+.mix-music-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(114, 239, 221, 0.2);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #e2eafc;
+  cursor: pointer;
+}
+
+.mix-music-toggle input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #72efdd;
+  flex-shrink: 0;
+}
+
+.mix-music-toggle em {
+  color: var(--gold-warm);
 }
 
 .recorder-btn.record:hover {
